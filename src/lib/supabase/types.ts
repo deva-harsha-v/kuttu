@@ -1,0 +1,365 @@
+export type OrderStatus =
+  | "pending"
+  | "cutting"
+  | "stitching"
+  | "ready"
+  | "delivered";
+
+export type DashboardBucket =
+  | "overdue"
+  | "today"
+  | "upcoming"
+  | "ready"
+  | "later";
+
+export type PaymentType = "advance" | "balance";
+
+export type CustomerLanguage = "te" | "en";
+
+export type OrderKind = "new_cloth" | "alteration";
+
+export type TargetGroup = "women" | "men" | "kids";
+
+export type PhotoCategory = "cloth" | "design" | "measurement_ref";
+
+export type CategorizedPhotos = {
+  cloth: string[];
+  design: string[];
+  measurement_ref: string[];
+};
+
+export type MeasurementSpecs = Record<string, string | number>;
+
+export type Shop = {
+  id: string;
+  name: string;
+  next_order_number: number;
+  created_at: string;
+};
+
+export type Profile = {
+  id: string;
+  shop_id: string;
+  role: "owner" | "worker";
+  created_at: string;
+};
+
+export type Customer = {
+  id: string;
+  shop_id: string;
+  name: string;
+  phone: string;
+  notes: string | null;
+  preferred_language: CustomerLanguage;
+  avatar_public_id: string | null;
+  archived: boolean;
+  created_at: string;
+};
+
+export type Measurement = {
+  id: string;
+  shop_id: string;
+  customer_id: string;
+  garment_type: string;
+  specs: MeasurementSpecs;
+  fit_notes: string | null;
+  updated_at: string;
+};
+
+export type MeasurementVersion = {
+  id: string;
+  shop_id: string;
+  measurement_id: string;
+  specs: MeasurementSpecs;
+  fit_notes: string | null;
+  valid_until: string;
+};
+
+export type Order = {
+  id: string;
+  shop_id: string;
+  order_number: number;
+  client_request_id: string;
+  order_group_id: string | null;
+  customer_id: string;
+  measurement_id: string | null;
+  specs_snapshot: MeasurementSpecs;
+  garment_type: string;
+  order_kind: OrderKind;
+  target_group: TargetGroup;
+  quantity: number;
+  unit_price: number;
+  photo_public_ids: string[];
+  categorized_photos: CategorizedPhotos;
+  design_notes: string | null;
+  lining_included: boolean;
+  start_date: string;
+  delivery_date: string;
+  status: OrderStatus;
+  total_amount: number;
+  ready_at: string | null;
+  delivered_at: string | null;
+  archived: boolean;
+  created_at: string;
+};
+
+export type Payment = {
+  id: string;
+  shop_id: string;
+  order_id: string;
+  amount: number;
+  type: PaymentType;
+  note: string | null;
+  paid_at: string;
+};
+
+export type DashboardOrderRow = Order & {
+  customer_name: string;
+  customer_phone: string;
+  customer_language: CustomerLanguage;
+  customer_avatar: string | null;
+  total_paid: number;
+  balance_due: number;
+  bucket: DashboardBucket;
+};
+
+export type DashboardOrder = DashboardOrderRow & {
+  is_pending_sync?: boolean;
+  local_preview_urls?: string[];
+};
+
+export type OrderWithDetails = Order & {
+  customer_name: string;
+  customer_phone: string;
+  customer_language?: CustomerLanguage;
+  customer_avatar?: string | null;
+  total_paid: number;
+  balance_due: number;
+  payments?: Payment[];
+};
+
+export type CreateOrderRpcParams = {
+  p_client_request_id: string;
+  p_customer_id: string | null;
+  p_customer_name: string;
+  p_customer_phone: string;
+  p_garment_type: string;
+  p_specs: MeasurementSpecs;
+  p_fit_notes: string | null;
+  p_save_measurements: boolean;
+  p_quantity: number;
+  p_design_notes: string | null;
+  p_photo_public_ids: string[];
+  p_lining_included: boolean;
+  p_delivery_date: string;
+  p_total_amount: number;
+  p_advance: number;
+  p_order_kind?: OrderKind;
+  p_target_group?: TargetGroup;
+  p_start_date?: string | null;
+  p_unit_price?: number;
+  p_categorized_photos?: CategorizedPhotos;
+  p_order_group_id?: string | null;
+  p_customer_language?: CustomerLanguage;
+  p_customer_avatar?: string | null;
+};
+
+export type MultiOrderItemInput = {
+  client_request_id: string;
+  order_kind: OrderKind;
+  target_group: TargetGroup;
+  garment_type: string;
+  specs: MeasurementSpecs;
+  fit_notes: string | null;
+  save_measurements: boolean;
+  quantity: number;
+  unit_price: number;
+  design_notes: string | null;
+  photo_public_ids: string[];
+  categorized_photos: CategorizedPhotos;
+  lining_included: boolean;
+};
+
+export type CreateMultiOrderRpcParams = {
+  p_order_group_id: string;
+  p_customer_id: string | null;
+  p_customer_name: string;
+  p_customer_phone: string;
+  p_customer_language?: CustomerLanguage;
+  p_customer_avatar?: string | null;
+  p_start_date?: string | null;
+  p_delivery_date: string;
+  p_advance: number;
+  p_items: MultiOrderItemInput[];
+};
+
+export type MarkDeliveredRpcParams = {
+  p_order_id: string;
+  p_amount_collected: number;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      shops: {
+        Row: Shop;
+        Insert: {
+          id?: string;
+          name: string;
+          next_order_number?: number;
+          created_at?: string;
+        };
+        Update: {
+          name?: string;
+          next_order_number?: number;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: Profile;
+        Insert: {
+          id: string;
+          shop_id: string;
+          role?: "owner" | "worker";
+          created_at?: string;
+        };
+        Update: {
+          shop_id?: string;
+          role?: "owner" | "worker";
+        };
+        Relationships: [];
+      };
+      customers: {
+        Row: Customer;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          name: string;
+          phone: string;
+          notes?: string | null;
+          preferred_language?: CustomerLanguage;
+          avatar_public_id?: string | null;
+          archived?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          name?: string;
+          phone?: string;
+          notes?: string | null;
+          preferred_language?: CustomerLanguage;
+          avatar_public_id?: string | null;
+          archived?: boolean;
+        };
+        Relationships: [];
+      };
+      measurements: {
+        Row: Measurement;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          customer_id: string;
+          garment_type: string;
+          specs?: MeasurementSpecs;
+          fit_notes?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          specs?: MeasurementSpecs;
+          fit_notes?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      measurement_versions: {
+        Row: MeasurementVersion;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          measurement_id: string;
+          specs: MeasurementSpecs;
+          fit_notes?: string | null;
+          valid_until?: string;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      orders: {
+        Row: Order;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          order_number: number;
+          client_request_id: string;
+          order_group_id?: string | null;
+          customer_id: string;
+          measurement_id?: string | null;
+          specs_snapshot?: MeasurementSpecs;
+          garment_type: string;
+          order_kind?: OrderKind;
+          target_group?: TargetGroup;
+          quantity?: number;
+          unit_price?: number;
+          photo_public_ids?: string[];
+          categorized_photos?: CategorizedPhotos;
+          design_notes?: string | null;
+          lining_included?: boolean;
+          start_date?: string;
+          delivery_date: string;
+          status?: OrderStatus;
+          total_amount?: number;
+          ready_at?: string | null;
+          delivered_at?: string | null;
+          archived?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          status?: OrderStatus;
+          design_notes?: string | null;
+          delivery_date?: string;
+          total_amount?: number;
+          archived?: boolean;
+          photo_public_ids?: string[];
+          categorized_photos?: CategorizedPhotos;
+        };
+        Relationships: [];
+      };
+      payments: {
+        Row: Payment;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          order_id: string;
+          amount: number;
+          type: PaymentType;
+          note?: string | null;
+          paid_at?: string;
+        };
+        Update: {
+          amount?: number;
+          note?: string | null;
+        };
+        Relationships: [];
+      };
+    };
+    Views: {
+      dashboard_orders: {
+        Row: DashboardOrderRow;
+        Relationships: [];
+      };
+    };
+    Functions: {
+      create_order: {
+        Args: CreateOrderRpcParams;
+        Returns: Order;
+      };
+      create_multi_order: {
+        Args: CreateMultiOrderRpcParams;
+        Returns: Order[];
+      };
+      mark_delivered: {
+        Args: MarkDeliveredRpcParams;
+        Returns: Order;
+      };
+    };
+  };
+};

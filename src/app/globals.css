@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF7F0;
+  --color-cream-dark: #F3EDE0;
+  --color-ruled: #E7E0D2;
+  --color-maroon: #6B1D2F;
+  --color-maroon-dark: #521423;
+  --color-indigo-ink: #1E1B4B;
+  --color-tape-yellow: #EAB308;
+  --color-tape-yellow-hover: #CA8A04;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: #FAF7F0;
+  color: #1E1B4B;
+  font-family: var(--font-inter), var(--font-telugu), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle Tailor's Register ruled paper texture */
+.register-paper {
+  background-color: #FAF7F0;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 39px,
+    rgba(231, 224, 210, 0.45) 40px
+  );
+  background-size: 100% 40px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe area padding for iOS/Android bottom nav */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
