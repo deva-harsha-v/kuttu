@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, IndianRupee, X } from "lucide-react";
+import { CheckCircle2, IndianRupee, Loader2, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import {
+  pickValidationMessage,
+  validateDeliveredCollection,
+} from "@/lib/validation";
 import type { OrderWithDetails } from "@/lib/supabase/types";
 
 interface DeliveredSheetProps {
@@ -18,19 +22,22 @@ export function DeliveredSheet({
   onClose,
   isSubmitting = false,
 }: DeliveredSheetProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const balanceDue = Math.max(0, Number(order.balance_due || 0));
   const [partialText, setPartialText] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handlePartialSubmit = async () => {
-    const val = Number(partialText);
-    if (!Number.isFinite(val) || val <= 0 || val > balanceDue) {
-      setErrorMsg(`Enter amount between ₹1 and ₹${balanceDue.toFixed(0)}`);
+    const { value, error } = validateDeliveredCollection(
+      partialText,
+      balanceDue
+    );
+    if (error || value === null) {
+      setErrorMsg(error ? pickValidationMessage(error, lang) : t.common.error);
       return;
     }
     setErrorMsg(null);
-    await onConfirm(val);
+    await onConfirm(value);
   };
 
   return (
@@ -55,6 +62,7 @@ export function DeliveredSheet({
           </div>
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
             className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-xl text-[#1E1B4B]"
           >
@@ -82,7 +90,11 @@ export function DeliveredSheet({
               onClick={() => onConfirm(balanceDue)}
               className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#16A34A] px-4 text-base font-extrabold text-white shadow-sm active:scale-95 disabled:opacity-60"
             >
-              <CheckCircle2 className="h-5 w-5" />
+              {isSubmitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-5 w-5" />
+              )}
               <span>
                 {t.orders.yesFullBalance} (₹{balanceDue.toFixed(0)})
               </span>
@@ -93,7 +105,7 @@ export function DeliveredSheet({
                 {t.orders.partialAmount}
               </label>
               <div className="flex gap-2">
-                <div className="relative flex-1">
+                <div className="relative flex-1 min-w-0">
                   <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#1E1B4B]/60" />
                   <input
                     type="number"
@@ -101,7 +113,10 @@ export function DeliveredSheet({
                     min={1}
                     max={balanceDue}
                     value={partialText}
-                    onChange={(e) => setPartialText(e.target.value)}
+                    onChange={(e) => {
+                      setPartialText(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
                     placeholder="0"
                     className="min-h-[56px] w-full rounded-xl border-2 border-[#E7E0D2] bg-[#FAF7F0] pl-9 pr-3 text-lg font-bold tabular-nums text-[#1E1B4B] focus:border-[#6B1D2F] focus:outline-none"
                   />
@@ -110,9 +125,10 @@ export function DeliveredSheet({
                   type="button"
                   disabled={isSubmitting}
                   onClick={handlePartialSubmit}
-                  className="min-h-[56px] rounded-xl bg-[#EAB308] px-4 text-sm font-extrabold text-[#1E1B4B] active:scale-95 disabled:opacity-60"
+                  className="min-h-[56px] flex items-center justify-center gap-1.5 rounded-xl bg-[#EAB308] px-4 text-sm font-extrabold text-[#1E1B4B] active:scale-95 disabled:opacity-60"
                 >
-                  {t.orders.collectPartial}
+                  {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>{t.orders.collectPartial}</span>
                 </button>
               </div>
               {errorMsg && (
@@ -126,9 +142,10 @@ export function DeliveredSheet({
               type="button"
               disabled={isSubmitting}
               onClick={() => onConfirm(0)}
-              className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-white px-4 text-base font-bold text-[#1E1B4B] active:scale-95 disabled:opacity-60"
+              className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-[#E7E0D2] bg-white px-4 text-base font-bold text-[#1E1B4B] active:scale-95 disabled:opacity-60"
             >
-              {t.orders.zeroCredit}
+              {isSubmitting && <Loader2 className="h-5 w-5 animate-spin" />}
+              <span>{t.orders.zeroCredit}</span>
             </button>
           </div>
         ) : (
@@ -142,7 +159,11 @@ export function DeliveredSheet({
               onClick={() => onConfirm(0)}
               className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#1E1B4B] px-4 text-base font-extrabold text-[#FAF7F0] active:scale-95 disabled:opacity-60"
             >
-              <CheckCircle2 className="h-5 w-5" />
+              {isSubmitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-5 w-5" />
+              )}
               <span>{t.orders.markDelivered}</span>
             </button>
           </div>

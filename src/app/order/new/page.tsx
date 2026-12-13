@@ -12,6 +12,7 @@ import {
   ChevronUp,
   IndianRupee,
   ListChecks,
+  Loader2,
   Minus,
   Plus,
   Ruler,
@@ -42,8 +43,13 @@ import {
 import {
   extractTenDigits,
   formatIndianPhoneDisplay,
-  normalizeIndianPhone,
 } from "@/lib/phone";
+import {
+  pickValidationMessage,
+  validateCustomerInput,
+  validateIndianPhoneInput,
+  validateOrderInput,
+} from "@/lib/validation";
 import { enqueueMultiOrder, processOfflineQueue } from "@/lib/offlineQueue";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { PinLockGate } from "@/components/PinLockGate";
@@ -270,13 +276,12 @@ function NewOrderWizardContent() {
 
   const validateStep1 = (): boolean => {
     if (selectedCustomer) return true;
-    if (!newName.trim()) {
-      setErrorMsg("Enter customer name or pick an existing customer");
-      return false;
-    }
-    const normalized = normalizeIndianPhone(newPhoneDigits);
-    if (!normalized) {
-      setErrorMsg(t.common.invalidPhone);
+    const { error } = validateCustomerInput({
+      name: newName,
+      phoneDigits: newPhoneDigits,
+    });
+    if (error) {
+      setErrorMsg(pickValidationMessage(error, lang));
       return false;
     }
     return true;
@@ -288,6 +293,18 @@ function NewOrderWizardContent() {
       if (!validateStep1()) return;
       setStep(2);
     } else if (step === 2) {
+      const step2Err = validateOrderInput({
+        items: garments.map((g) => ({
+          quantity: g.quantity,
+          unitPrice: Number(g.unitPriceText || 0),
+        })),
+        advancePaid: 0,
+        deliveryDate,
+      });
+      if (step2Err) {
+        setErrorMsg(pickValidationMessage(step2Err, lang));
+        return;
+      }
       setStep(3);
     }
   };
@@ -298,12 +315,17 @@ function NewOrderWizardContent() {
       setStep(1);
       return;
     }
-    if (!deliveryDate) {
-      setErrorMsg("Select a delivery date");
-      return;
-    }
-    if (advanceAmount > grandTotal) {
-      setErrorMsg("Advance cannot exceed total amount");
+    const orderErr = validateOrderInput({
+      items: garments.map((g) => ({
+        quantity: g.quantity,
+        unitPrice: Number(g.unitPriceText || 0),
+      })),
+      advancePaid: Number(advanceText || 0),
+      deliveryDate,
+      startDate,
+    });
+    if (orderErr) {
+      setErrorMsg(pickValidationMessage(orderErr, lang));
       return;
     }
 
@@ -315,7 +337,7 @@ function NewOrderWizardContent() {
         : newName.trim();
       const customerPhone = selectedCustomer
         ? selectedCustomer.phone
-        : normalizeIndianPhone(newPhoneDigits)!;
+        : validateIndianPhoneInput(newPhoneDigits).normalized!;
       const customerLanguage: CustomerLanguage = selectedCustomer
         ? selectedCustomer.preferred_language || "te"
         : newCustomerLang;
@@ -1235,7 +1257,11 @@ function NewOrderWizardContent() {
               onClick={handleSaveOrder}
               className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-5 text-base font-black text-[#1E1B4B] shadow-sm active:scale-95 disabled:opacity-60"
             >
-              <Check className="h-5 w-5 stroke-[2.5]" />
+              {saving ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Check className="h-5 w-5 stroke-[2.5]" />
+              )}
               <span>{saving ? t.wizard.saving : t.wizard.done}</span>
             </button>
           )}

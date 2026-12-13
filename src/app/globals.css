@@ -42,3 +42,41 @@ body {
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
+
+/* Warm-cream shimmer for loading skeletons */
+@keyframes kuttu-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F3EDE0 25%,
+    #FAF7F0 50%,
+    #F3EDE0 75%
+  );
+  background-size: 200% 100%;
+  animation: kuttu-shimmer 1.5s infinite ease-in-out;
+}
+
+/* Respect reduced motion preferences on shop-floor devices */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton-shimmer {
+    animation: none;
+    background: #F3EDE0;
+  }
+}

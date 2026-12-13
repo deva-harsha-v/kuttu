@@ -1,16 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
-import { Mail, Scissors, Sparkles } from "lucide-react";
+import React, { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Loader2, Mail, Scissors, Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
-export default function LoginPage() {
+function LoginContent() {
   const { lang, setLang, t } = useI18n();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const queryError = searchParams.get("error");
+  const authFailedNotice =
+    queryError === "auth_failed" || queryError === "auth_callback_failed"
+      ? lang === "te"
+        ? "సైన్ ఇన్ విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి."
+        : "Sign-in could not be completed. Please try again."
+      : null;
+
+  const displayError = errorMsg || authFailedNotice;
 
   const handleGoogleLogin = async () => {
     setErrorMsg(null);
@@ -24,11 +36,15 @@ export default function LoginPage() {
         },
       });
       if (error) {
-        setErrorMsg(error.message);
+        setErrorMsg(
+          lang === "te"
+            ? "Google సైన్-ఇన్ ప్రారంభం కాలేదు. మళ్ళీ ప్రయత్నించండి."
+            : "Unable to start Google sign-in. Please try again."
+        );
         setLoading(false);
       }
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t.common.error);
+    } catch {
+      setErrorMsg(t.common.error);
       setLoading(false);
     }
   };
@@ -47,12 +63,16 @@ export default function LoginPage() {
         },
       });
       if (error) {
-        setErrorMsg(error.message);
+        setErrorMsg(
+          lang === "te"
+            ? "మ్యాజిక్ లింక్ పంపడం విఫలమైంది. ఇమెయిల్ సరిచూడండి."
+            : "Could not send sign-in link. Please check your email address."
+        );
       } else {
         setSent(true);
       }
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : t.common.error);
+    } catch {
+      setErrorMsg(t.common.error);
     } finally {
       setLoading(false);
     }
@@ -90,7 +110,11 @@ export default function LoginPage() {
             onClick={handleGoogleLogin}
             className="min-h-[56px] w-full flex items-center justify-center gap-3 rounded-2xl bg-[#EAB308] px-4 text-base font-extrabold text-[#1E1B4B] shadow-xs active:scale-95 transition disabled:opacity-60"
           >
-            <Sparkles className="h-5 w-5" />
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Sparkles className="h-5 w-5" />
+            )}
             <span>{t.auth.googleSignIn}</span>
           </button>
 
@@ -122,16 +146,17 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="min-h-[56px] w-full rounded-2xl bg-[#6B1D2F] px-4 text-base font-bold text-[#FAF7F0] active:scale-95 transition disabled:opacity-60"
+                className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#6B1D2F] px-4 text-base font-bold text-[#FAF7F0] active:scale-95 transition disabled:opacity-60"
               >
-                {t.auth.sendMagicLink}
+                {loading && <Loader2 className="h-5 w-5 animate-spin" />}
+                <span>{t.auth.sendMagicLink}</span>
               </button>
             </form>
           )}
 
-          {errorMsg && (
+          {displayError && (
             <p className="rounded-xl bg-[#FEE2E2] p-3 text-center text-sm font-semibold text-[#DC2626]">
-              {errorMsg}
+              {displayError}
             </p>
           )}
         </div>
@@ -141,5 +166,19 @@ export default function LoginPage() {
         Kuttu (కుట్టు) • Boutique Register PWA
       </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-dvh bg-[#FAF7F0] flex items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#6B1D2F] border-t-transparent" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

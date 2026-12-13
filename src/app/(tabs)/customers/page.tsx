@@ -7,13 +7,17 @@ import {
   ChevronRight,
   History,
   Keyboard,
+  Loader2,
   Phone,
   Plus,
   Search,
   User,
   UserPlus,
+  Users,
   X,
 } from "lucide-react";
+import { CustomerRowSkeleton } from "@/components/Skeletons";
+import { EmptyState } from "@/components/EmptyState";
 import { createClient } from "@/lib/supabase/client";
 import type {
   Customer,
@@ -236,28 +240,27 @@ export default function CustomersPage() {
 
       {/* Customer List */}
       {isLoading ? (
-        <div className="space-y-2.5">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="h-20 animate-pulse rounded-2xl border-2 border-[#E7E0D2] bg-white/70"
-            />
-          ))}
-        </div>
+        <CustomerRowSkeleton count={4} />
       ) : filteredCustomers.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-[#E7E0D2] bg-white/60 px-6 py-12 text-center space-y-3">
-          <p className="text-base font-bold text-[#1E1B4B]/65">
-            {t.customers.empty}
-          </p>
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="min-h-[56px] inline-flex items-center gap-2 rounded-2xl bg-[#EAB308] px-5 font-extrabold text-[#1E1B4B]"
-          >
-            <Plus className="h-5 w-5" />
-            <span>{t.customers.addCustomer}</span>
-          </button>
-        </div>
+        <EmptyState
+          lang={lang}
+          icon={<Users className="h-7 w-7 text-[#6B1D2F]" />}
+          titleEn="No customer found"
+          titleTe="కస్టమర్ కనుగొనబడలేదు"
+          subtitleEn={
+            searchTerm.trim()
+              ? `Add "${searchTerm.trim()}" as a new customer in one tap.`
+              : "Add your regular customers to save their measurements."
+          }
+          subtitleTe={
+            searchTerm.trim()
+              ? `"${searchTerm.trim()}" ను కొత్త కస్టమర్‌గా చేర్చండి.`
+              : "కొలతలను సేవ్ చేయడానికి మీ కస్టమర్లను చేర్చండి."
+          }
+          actionLabel={t.customers.addCustomer}
+          actionIcon={<UserPlus className="h-5 w-5" />}
+          onAction={() => setShowAddModal(true)}
+        />
       ) : (
         <div className="space-y-2.5">
           {filteredCustomers.map((c) => {
@@ -460,11 +463,16 @@ export default function CustomersPage() {
                 type="button"
                 disabled={saveMeasurementsMutation.isPending}
                 onClick={() => saveMeasurementsMutation.mutate()}
-                className="min-h-[56px] w-full rounded-2xl bg-[#6B1D2F] px-4 text-base font-extrabold text-[#FAF7F0] active:scale-95 disabled:opacity-60"
+                className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#6B1D2F] px-4 text-base font-extrabold text-[#FAF7F0] active:scale-95 disabled:opacity-60"
               >
-                {saveMeasurementsMutation.isPending
-                  ? t.common.loading
-                  : t.customers.saveMeasurements}
+                {saveMeasurementsMutation.isPending && (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                )}
+                <span>
+                  {saveMeasurementsMutation.isPending
+                    ? t.common.loading
+                    : t.customers.saveMeasurements}
+                </span>
               </button>
 
               {saveNotice && (

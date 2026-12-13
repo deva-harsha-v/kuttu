@@ -3,7 +3,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RotateCcw, WifiOff } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarClock,
+  CheckCircle2,
+  PackageCheck,
+  Plus,
+  RotateCcw,
+  WifiOff,
+} from "lucide-react";
+import { OrderCardSkeleton } from "@/components/Skeletons";
+import { EmptyState } from "@/components/EmptyState";
 import { createClient } from "@/lib/supabase/client";
 import type { DashboardOrder, OrderStatus } from "@/lib/supabase/types";
 import {
@@ -203,14 +213,59 @@ export default function TodayPage() {
   ];
 
   const activeList = grouped[activeTab];
-  const emptyText =
-    activeTab === "overdue"
-      ? t.today.emptyOverdue
-      : activeTab === "today"
-      ? t.today.emptyToday
-      : activeTab === "upcoming"
-      ? t.today.emptyUpcoming
-      : t.today.emptyReady;
+
+  const renderEmptyState = () => {
+    if (activeTab === "overdue") {
+      return (
+        <EmptyState
+          lang={lang}
+          icon={<AlertCircle className="h-7 w-7 text-[#16A34A]" />}
+          titleEn="No overdue orders!"
+          titleTe="గడువు దాటిన ఆర్డర్లు లేవు"
+          subtitleEn="All stitching work is right on schedule."
+          subtitleTe="అన్ని ఆర్డర్లు సమయానికి నడుస్తున్నాయి."
+        />
+      );
+    }
+    if (activeTab === "today") {
+      return (
+        <EmptyState
+          lang={lang}
+          icon={<CheckCircle2 className="h-7 w-7 text-[#D97706]" />}
+          titleEn="No deliveries due today"
+          titleTe="ఈరోజు డెలివరీలు లేవు"
+          subtitleEn="Tap below to record a new garment order."
+          subtitleTe="కొత్త ఆర్డర్ నమోదు చేయడానికి కింద నొక్కండి."
+          actionLabel={t.nav.newOrder}
+          actionIcon={<Plus className="h-5 w-5" />}
+          actionHref="/order/new"
+        />
+      );
+    }
+    if (activeTab === "upcoming") {
+      return (
+        <EmptyState
+          lang={lang}
+          icon={<CalendarClock className="h-7 w-7 text-[#2563EB]" />}
+          titleEn="No upcoming deliveries in the next 7 days"
+          titleTe="వచ్చే 7 రోజుల్లో డెలివరీలు లేవు"
+          actionLabel={t.nav.newOrder}
+          actionIcon={<Plus className="h-5 w-5" />}
+          actionHref="/order/new"
+        />
+      );
+    }
+    return (
+      <EmptyState
+        lang={lang}
+        icon={<PackageCheck className="h-7 w-7 text-[#16A34A]" />}
+        titleEn="No orders waiting for pickup"
+        titleTe="పికప్ కోసం సిద్ధంగా ఉన్న ఆర్డర్లు లేవు"
+        subtitleEn="Advance stitching orders to Ready to notify customers on WhatsApp."
+        subtitleTe="ఆర్డర్లు సిద్ధం దశకు వచ్చాక కస్టమర్లకు WhatsApp చేయండి."
+      />
+    );
+  };
 
   return (
     <div className="px-4 pt-4 pb-6 space-y-4">
@@ -277,18 +332,9 @@ export default function TodayPage() {
 
       {/* Queue List */}
       {isLoading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-32 animate-pulse rounded-2xl border-2 border-[#E7E0D2] bg-white/70"
-            />
-          ))}
-        </div>
+        <OrderCardSkeleton count={3} />
       ) : activeList.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-[#E7E0D2] bg-white/60 px-6 py-12 text-center">
-          <p className="text-base font-bold text-[#1E1B4B]/65">{emptyText}</p>
-        </div>
+        renderEmptyState()
       ) : (
         <div className="space-y-3">
           {activeList.map((order) => (

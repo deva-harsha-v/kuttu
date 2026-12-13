@@ -6,11 +6,17 @@ import {
   ChevronDown,
   ChevronUp,
   Contact,
+  Loader2,
   Plus,
   SlidersHorizontal,
   Trash2,
   X,
 } from "lucide-react";
+import {
+  pickValidationMessage,
+  validateCustomerInput,
+  validateIndianPhoneInput,
+} from "@/lib/validation";
 import { createClient } from "@/lib/supabase/client";
 import type {
   Customer,
@@ -23,7 +29,7 @@ import {
   GARMENT_TYPES,
   type GarmentType,
 } from "@/config/garmentTemplates";
-import { extractTenDigits, normalizeIndianPhone } from "@/lib/phone";
+import { extractTenDigits } from "@/lib/phone";
 import {
   getCloudinaryThumbnailUrl,
   uploadCompressedBlobToCloudinary,
@@ -147,13 +153,18 @@ export function CustomerFormModal({
   const saveMutation = useMutation({
     mutationFn: async () => {
       setErrorMsg(null);
-      if (!name.trim()) {
-        throw new Error("Customer name is required");
+      const { normalizedPhone, error: valError } = validateCustomerInput({
+        name,
+        phoneDigits,
+      });
+      if (valError || !normalizedPhone) {
+        throw new Error(
+          valError
+            ? pickValidationMessage(valError, lang)
+            : t.common.invalidPhone
+        );
       }
-      const normalized = normalizeIndianPhone(phoneDigits);
-      if (!normalized) {
-        throw new Error(t.common.invalidPhone);
-      }
+      const normalized = normalizedPhone;
 
       const {
         data: { user },
@@ -313,13 +324,23 @@ export function CustomerFormModal({
                 inputMode="numeric"
                 maxLength={10}
                 value={phoneDigits}
-                onChange={(e) =>
-                  setPhoneDigits(extractTenDigits(e.target.value))
-                }
+                onChange={(e) => {
+                  setPhoneDigits(extractTenDigits(e.target.value));
+                  if (errorMsg) setErrorMsg(null);
+                }}
                 placeholder="9876543210"
                 className="min-h-[56px] w-full bg-transparent pl-3 text-lg font-extrabold tabular-nums text-[#1E1B4B] focus:outline-none"
               />
             </div>
+            {phoneDigits.length === 10 &&
+              validateIndianPhoneInput(phoneDigits).error && (
+                <p className="mt-1 text-xs font-bold text-[#DC2626]">
+                  {pickValidationMessage(
+                    validateIndianPhoneInput(phoneDigits).error!,
+                    lang
+                  )}
+                </p>
+              )}
           </div>
 
           <div>
@@ -538,11 +559,16 @@ export function CustomerFormModal({
             type="button"
             disabled={saveMutation.isPending}
             onClick={() => saveMutation.mutate()}
-            className="min-h-[56px] w-full rounded-2xl bg-[#EAB308] text-lg font-black text-[#1E1B4B] shadow-sm active:scale-95 disabled:opacity-60"
+            className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] text-lg font-black text-[#1E1B4B] shadow-sm active:scale-95 disabled:opacity-60"
           >
-            {saveMutation.isPending
-              ? t.common.loading
-              : t.customers.saveCustomer}
+            {saveMutation.isPending && (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            )}
+            <span>
+              {saveMutation.isPending
+                ? t.common.loading
+                : t.customers.saveCustomer}
+            </span>
           </button>
         </div>
       </div>

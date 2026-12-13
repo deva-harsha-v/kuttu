@@ -5,12 +5,16 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
+  ClipboardList,
   Phone,
+  Plus,
   Scissors,
   Search,
   Tag,
   X,
 } from "lucide-react";
+import { OrderCardSkeleton } from "@/components/Skeletons";
+import { EmptyState } from "@/components/EmptyState";
 import { createClient } from "@/lib/supabase/client";
 import type {
   CustomerLanguage,
@@ -223,20 +227,19 @@ function OrdersContent() {
 
       {/* Orders List */}
       {isLoading ? (
-        <div className="space-y-2.5">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="h-24 animate-pulse rounded-2xl border-2 border-[#E7E0D2] bg-white/70"
-            />
-          ))}
-        </div>
+        <OrderCardSkeleton count={4} />
       ) : filteredOrders.length === 0 ? (
-        <div className="rounded-3xl border-2 border-dashed border-[#E7E0D2] bg-white/60 px-6 py-12 text-center">
-          <p className="text-base font-bold text-[#1E1B4B]/65">
-            No matching orders found.
-          </p>
-        </div>
+        <EmptyState
+          lang={lang}
+          icon={<ClipboardList className="h-7 w-7 text-[#6B1D2F]" />}
+          titleEn="No orders found"
+          titleTe="ఆర్డర్లు కనుగొనబడలేదు"
+          subtitleEn="Try clearing the search or create a new order."
+          subtitleTe="సెర్చ్ మార్చండి లేదా కొత్త ఆర్డర్ నమోదు చేయండి."
+          actionLabel={t.nav.newOrder}
+          actionIcon={<Plus className="h-5 w-5" />}
+          actionHref="/order/new"
+        />
       ) : (
         <div className="space-y-2.5">
           {filteredOrders.map((ord) => {

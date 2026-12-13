@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#6B1D2F" />
+  <!-- Measuring-tape circular border with tick marks -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#EAB308" stroke-width="24" />
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#FAF7F0" stroke-width="3" stroke-dasharray="10 18" />
+  <!-- Thread spool body -->
+  <rect x="176" y="156" width="160" height="200" rx="18" fill="#EAB308" />
+  <!-- Spool top & bottom flanges -->
+  <rect x="148" y="136" width="216" height="32" rx="12" fill="#FAF7F0" />
+  <rect x="148" y="344" width="216" height="32" rx="12" fill="#FAF7F0" />
+  <!-- Thread wrap lines -->
+  <line x1="186" y1="196" x2="326" y2="196" stroke="#6B1D2F" stroke-width="8" stroke-linecap="round" />
+  <line x1="186" y1="226" x2="326" y2="226" stroke="#6B1D2F" stroke-width="8" stroke-linecap="round" />
+  <line x1="186" y1="256" x2="326" y2="256" stroke="#6B1D2F" stroke-width="8" stroke-linecap="round" />
+  <line x1="186" y1="286" x2="326" y2="286" stroke="#6B1D2F" stroke-width="8" stroke-linecap="round" />
+  <line x1="186" y1="316" x2="326" y2="316" stroke="#6B1D2F" stroke-width="8" stroke-linecap="round" />
+  <!-- Diagonal tailoring needle -->
+  <line x1="138" y1="378" x2="376" y2="128" stroke="#FAF7F0" stroke-width="14" stroke-linecap="round" />
+  <ellipse cx="364" cy="141" rx="8" ry="16" transform="rotate(43 364 141)" fill="none" stroke="#6B1D2F" stroke-width="5" />
+</svg>
