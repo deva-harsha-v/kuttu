@@ -247,10 +247,10 @@ begin
       '{"cloth": [], "design": [], "measurement_ref": []}'::jsonb
     );
 
-    select coalesce(array_agg(val), '{}') into v_photo_ids
+    select coalesce(array_agg(t.val), '{}') into v_photo_ids
     from jsonb_array_elements_text(
       coalesce(v_item->'photo_public_ids', '[]'::jsonb)
-    ) as val;
+    ) as t(val);
 
     if v_save_meas and jsonb_typeof(v_specs) = 'object' and v_specs <> '{}'::jsonb then
       insert into measurements (shop_id, customer_id, garment_type, specs, fit_notes)
