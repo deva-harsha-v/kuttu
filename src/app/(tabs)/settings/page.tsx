@@ -41,7 +41,10 @@ export default function SettingsPage() {
       return false;
     }
   });
-  const [pinMessage, setPinMessage] = useState<string | null>(null);
+  const [pinMessage, setPinMessage] = useState<{
+    text: string;
+    isError?: boolean;
+  } | null>(null);
 
   const online = useOnlineStatus();
   const [queued, setQueued] = useState<QueuedOrderRecord[]>([]);
@@ -87,21 +90,27 @@ export default function SettingsPage() {
   const handleSavePin = () => {
     const clean = pinInput.replace(/\D/g, "");
     if (!/^\d{4}$/.test(clean)) {
-      setPinMessage("Enter exactly 4 digits");
+      setPinMessage({
+        text:
+          lang === "te"
+            ? "సరిగ్గా 4 అంకెలు నమోదు చేయండి"
+            : "Enter exactly 4 digits",
+        isError: true,
+      });
       return;
     }
     window.localStorage.setItem(PIN_STORAGE_KEY, clean);
     window.sessionStorage.setItem(PIN_UNLOCKED_SESSION_KEY, "1");
     setHasPin(true);
     setPinInput("");
-    setPinMessage(t.settings.pinSaved);
+    setPinMessage({ text: t.settings.pinSaved });
   };
 
   const handleRemovePin = () => {
     window.localStorage.removeItem(PIN_STORAGE_KEY);
     window.sessionStorage.removeItem(PIN_UNLOCKED_SESSION_KEY);
     setHasPin(false);
-    setPinMessage(t.settings.pinRemoved);
+    setPinMessage({ text: t.settings.pinRemoved });
   };
 
   const handleLockNow = () => {
@@ -281,7 +290,7 @@ export default function SettingsPage() {
           {t.settings.pinDescription}
         </p>
 
-        <div className="flex gap-2">
+        <div className="space-y-2.5">
           <input
             type="password"
             inputMode="numeric"
@@ -291,12 +300,12 @@ export default function SettingsPage() {
               setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))
             }
             placeholder={t.settings.pinPlaceholder}
-            className="min-h-[56px] flex-1 rounded-xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-4 text-center text-2xl font-black tracking-[0.4em] tabular-nums text-[#1E1B4B]"
+            className="min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-4 text-center text-2xl font-black tracking-[0.4em] tabular-nums text-[#1E1B4B] placeholder:text-base placeholder:font-semibold placeholder:tracking-normal placeholder:text-[#1E1B4B]/45 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
           />
           <button
             type="button"
             onClick={handleSavePin}
-            className="min-h-[56px] rounded-xl bg-[#6B1D2F] px-4 text-sm font-extrabold text-[#FAF7F0] active:scale-95"
+            className="min-h-[56px] w-full rounded-xl bg-[#6B1D2F] px-4 text-sm font-extrabold text-[#FAF7F0] active:scale-95 transition"
           >
             {t.settings.setPin}
           </button>
@@ -307,23 +316,31 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleLockNow}
-              className="min-h-[56px] flex items-center justify-center gap-2 rounded-xl border-2 border-[#1E1B4B] bg-white text-sm font-extrabold text-[#1E1B4B]"
+              className="min-h-[56px] min-w-0 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#1E1B4B] bg-white px-2 text-xs sm:text-sm font-extrabold text-[#1E1B4B] active:scale-95"
             >
-              <Lock className="h-4 w-4" />
-              <span>Lock Now</span>
+              <Lock className="h-4 w-4 shrink-0" />
+              <span className="truncate">
+                {lang === "te" ? "ఇప్పుడే లాక్" : "Lock Now"}
+              </span>
             </button>
             <button
               type="button"
               onClick={handleRemovePin}
-              className="min-h-[56px] rounded-xl border-2 border-[#DC2626]/30 bg-[#FEE2E2] text-sm font-extrabold text-[#DC2626]"
+              className="min-h-[56px] min-w-0 rounded-xl border-2 border-[#DC2626]/30 bg-[#FEE2E2] px-2 text-xs sm:text-sm font-extrabold text-[#DC2626] active:scale-95"
             >
-              {t.settings.removePin}
+              <span className="truncate block">{t.settings.removePin}</span>
             </button>
           </div>
         )}
 
         {pinMessage && (
-          <p className="text-xs font-bold text-[#16A34A]">{pinMessage}</p>
+          <p
+            className={`text-xs font-bold ${
+              pinMessage.isError ? "text-[#DC2626]" : "text-[#16A34A]"
+            }`}
+          >
+            {pinMessage.text}
+          </p>
         )}
       </section>
 
