@@ -17,9 +17,32 @@ import {
   listQueuedOrders,
   processOfflineQueue,
 } from "@/lib/offlineQueue";
+import {
+  BIOMETRIC_CRED_ID_KEY,
+  BIOMETRIC_ENABLED_KEY,
+  disableBiometricUnlock,
+  isBiometricEnabled,
+  isBiometricSupported,
+  registerBiometricUnlock,
+  verifyBiometricUnlock,
+} from "@/lib/biometricLock";
+import {
+  PIN_STORAGE_KEY,
+  PIN_UNLOCKED_SESSION_KEY,
+  PinLockGate,
+} from "@/components/PinLockGate";
 import enDict from "@/lib/i18n/en.json";
 import teDict from "@/lib/i18n/te.json";
 import type { MeasurementSpecs } from "@/lib/supabase/types";
+
+const mockRouterReplace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    replace: mockRouterReplace,
+    push: vi.fn(),
+    back: vi.fn(),
+  }),
+}));
 
 const mockExchangeCodeForSession = vi.fn();
 const mockGetUser = vi.fn();
@@ -488,5 +511,140 @@ describe("6. Bilingual Translation Parity (en.json vs te.json)", () => {
 
     expect(missingKeys).toEqual([]);
     expect(emptyKeys).toEqual([]);
+  });
+});
+
+describe("7. Biometric Lock Helper & PinLockGate Fallback", () => {
+  const originalPublicKeyCred = globalThis.PublicKeyCredential;
+  const originalCredentials = navigator.credentials;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  function installWebAuthnMocks(opts: {
+    platformAvailable: boolean;
+    createImpl?: () => Promise<unknown>;
+    getImpl?: () => Promise<unknown>;
+  }) {
+    Object.defineProperty(globalThis, "PublicKeyCredential", {
+      configurable: true,
+      value: {
+        isUserVerifyingPlatformAuthenticatorAvailable: vi
+          .fn()
+          .mockResolvedValue(opts.platformAvailable),
+      },
+    });
+    Object.defineProperty(navigator, "credentials", {
+      configurable: true,
+      value: {
+        create: vi.fn(
+          opts.createImpl ||
+            (async () => ({
+              rawId: new Uint8Array([1, 2, 3, 4]).buffer,
+            }))
+        ),
+        get: vi.fn(
+          opts.getImpl ||
+            (async () => ({
+              id: "AQIDBA",
+            }))
+        ),
+      },
+    });
+  }
+
+  function restoreWebAuthn() {
+    Object.defineProperty(globalThis, "PublicKeyCredential", {
+      configurable: true,
+      value: originalPublicKeyCred,
+    });
+    Object.defineProperty(navigator, "credentials", {
+      configurable: true,
+      value: originalCredentials,
+    });
+  }
+
+  it("registers, verifies, handles cancel safely, and disables WebAuthn credentials", async () => {
+    installWebAuthnMocks({ platformAvailable: true });
+    expect(await isBiometricSupported()).toBe(true);
+
+    const registered = await registerBiometricUnlock("lakshmi@kuttu.shop");
+    expect(registered).toBe(true);
+    expect(isBiometricEnabled()).toBe(true);
+    expect(window.localStorage.getItem(BIOMETRIC_ENABLED_KEY)).toBe("true");
+    expect(window.localStorage.getItem(BIOMETRIC_CRED_ID_KEY)).toBe("AQIDBA");
+
+    expect(await verifyBiometricUnlock()).toBe(true);
+    expect(navigator.credentials.get).toHaveBeenCalledWith(
+      expect.objectContaining({
+        publicKey: expect.objectContaining({
+          userVerification: "required",
+          timeout: 60000,
+          allowCredentials: [
+            expect.objectContaining({
+              type: "public-key",
+              transports: ["internal"],
+            }),
+          ],
+        }),
+      })
+    );
+
+    // Cancelled / failed verification returns false without throwing
+    installWebAuthnMocks({
+      platformAvailable: true,
+      getImpl: async () => {
+        throw new Error("User cancelled");
+      },
+    });
+    expect(await verifyBiometricUnlock()).toBe(false);
+
+    disableBiometricUnlock();
+    expect(isBiometricEnabled()).toBe(false);
+    expect(window.localStorage.getItem(BIOMETRIC_CRED_ID_KEY)).toBeNull();
+    restoreWebAuthn();
+  });
+
+  it("renders fingerprint unlock button and falls back cleanly to 4-digit PIN when cancelled", async () => {
+    installWebAuthnMocks({
+      platformAvailable: true,
+      getImpl: async () => {
+        throw new Error("Cancelled");
+      },
+    });
+    window.localStorage.setItem(PIN_STORAGE_KEY, "2580");
+    window.localStorage.setItem(BIOMETRIC_ENABLED_KEY, "true");
+    window.localStorage.setItem(BIOMETRIC_CRED_ID_KEY, "AQIDBA");
+
+    render(
+      <I18nProvider>
+        <PinLockGate>
+          <div>Unlocked Register</div>
+        </PinLockGate>
+      </I18nProvider>
+    );
+
+    // Fingerprint button renders alongside PIN keypad
+    expect(
+      await screen.findByRole("button", { name: /Unlock with Fingerprint/i })
+    ).toBeInTheDocument();
+
+    // Auto-prompt ran and showed fallback hint after cancellation
+    expect(
+      await screen.findByText(/Fingerprint not completed/i)
+    ).toBeInTheDocument();
+
+    // 4-digit PIN keypad still unlocks cleanly
+    fireEvent.click(screen.getByRole("button", { name: "2" }));
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    fireEvent.click(screen.getByRole("button", { name: "8" }));
+    fireEvent.click(screen.getByRole("button", { name: "0" }));
+
+    expect(await screen.findByText("Unlocked Register")).toBeInTheDocument();
+    expect(window.sessionStorage.getItem(PIN_UNLOCKED_SESSION_KEY)).toBe("1");
+    restoreWebAuthn();
   });
 });

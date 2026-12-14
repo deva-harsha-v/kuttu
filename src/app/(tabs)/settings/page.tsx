@@ -6,7 +6,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Cloud,
   CloudOff,
+  Fingerprint,
   Languages,
+  Loader2,
   Lock,
   LogOut,
   RefreshCw,
@@ -18,6 +20,12 @@ import {
   processOfflineQueue,
   type QueuedOrderRecord,
 } from "@/lib/offlineQueue";
+import {
+  disableBiometricUnlock,
+  isBiometricEnabled,
+  isBiometricSupported,
+  registerBiometricUnlock,
+} from "@/lib/biometricLock";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import {
@@ -45,6 +53,23 @@ export default function SettingsPage() {
     text: string;
     isError?: boolean;
   } | null>(null);
+  const [biometricSupported, setBiometricSupported] = useState<boolean | null>(
+    null
+  );
+  const [biometricEnabled, setBiometricEnabled] = useState<boolean>(() =>
+    isBiometricEnabled()
+  );
+  const [biometricLoading, setBiometricLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void isBiometricSupported().then((supported) => {
+      if (active) setBiometricSupported(supported);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const online = useOnlineStatus();
   const [queued, setQueued] = useState<QueuedOrderRecord[]>([]);
@@ -109,8 +134,46 @@ export default function SettingsPage() {
   const handleRemovePin = () => {
     window.localStorage.removeItem(PIN_STORAGE_KEY);
     window.sessionStorage.removeItem(PIN_UNLOCKED_SESSION_KEY);
+    disableBiometricUnlock();
+    setBiometricEnabled(false);
     setHasPin(false);
     setPinMessage({ text: t.settings.pinRemoved });
+  };
+
+  const handleToggleBiometric = async () => {
+    if (biometricLoading) return;
+
+    if (biometricEnabled) {
+      disableBiometricUnlock();
+      setBiometricEnabled(false);
+      setPinMessage({ text: t.settings.biometricDisabled });
+      return;
+    }
+
+    if (!hasPin) {
+      setPinMessage({
+        text: t.settings.biometricPinRequired,
+        isError: true,
+      });
+      return;
+    }
+
+    setBiometricLoading(true);
+    setPinMessage({ text: t.settings.biometricRegistering });
+    try {
+      const label =
+        accountInfo?.email || accountInfo?.shopName || "Kuttu Shop Owner";
+      const ok = await registerBiometricUnlock(label);
+      if (ok) {
+        setBiometricEnabled(true);
+        setPinMessage({ text: t.settings.biometricEnabled });
+      } else {
+        setBiometricEnabled(false);
+        setPinMessage({ text: t.settings.biometricFailed, isError: true });
+      }
+    } finally {
+      setBiometricLoading(false);
+    }
   };
 
   const handleLockNow = () => {
@@ -143,6 +206,7 @@ export default function SettingsPage() {
 
   const handleSignOut = async () => {
     window.sessionStorage.removeItem(PIN_UNLOCKED_SESSION_KEY);
+    disableBiometricUnlock();
     await supabase.auth.signOut();
     router.replace("/login");
   };
@@ -332,6 +396,59 @@ export default function SettingsPage() {
             </button>
           </div>
         )}
+
+        {/* Fingerprint / Biometric Unlock */}
+        <div className="register-stitch pt-3 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6B1D2F]/10 text-[#6B1D2F]">
+                <Fingerprint className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-sm font-extrabold text-[#1E1B4B]">
+                  {t.settings.biometricTitle}
+                </div>
+                <p className="text-[11px] font-medium text-[#1E1B4B]/65">
+                  {t.settings.biometricDesc}
+                </p>
+              </div>
+            </div>
+
+            {biometricSupported === true && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={biometricEnabled}
+                aria-label={t.settings.biometricTitle}
+                disabled={biometricLoading}
+                onClick={() => void handleToggleBiometric()}
+                className={`min-h-[56px] min-w-[78px] shrink-0 flex items-center justify-center gap-1.5 rounded-2xl px-3.5 text-xs font-black transition active:scale-95 disabled:opacity-60 ${
+                  biometricEnabled
+                    ? "bg-[#6B1D2F] text-[#EAB308] border border-[#521423]"
+                    : "border border-[#E2D9C8] bg-[#FAF7F0] text-[#1E1B4B]"
+                }`}
+              >
+                {biometricLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <span>{biometricEnabled ? "ON" : "OFF"}</span>
+                )}
+              </button>
+            )}
+          </div>
+
+          {biometricSupported === false && (
+            <p className="rounded-xl bg-[#FAF7F0] border border-[#E2D9C8] px-3 py-2 text-xs font-semibold text-[#1E1B4B]/65">
+              {t.settings.biometricUnsupported}
+            </p>
+          )}
+
+          {biometricSupported === true && !hasPin && !biometricEnabled && (
+            <p className="text-[11px] font-semibold text-[#D97706]">
+              {t.settings.biometricPinRequired}
+            </p>
+          )}
+        </div>
 
         {pinMessage && (
           <p
