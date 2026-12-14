@@ -430,6 +430,10 @@ export type Database = {
       };
     };
     Functions: {
+      ensure_shop_profile: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
       create_order: {
         Args: CreateOrderRpcParams;
         Returns: Order;

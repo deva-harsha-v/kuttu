@@ -59,6 +59,11 @@ export async function GET(request: Request) {
       const supabase = await createServerSupabaseClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code);
       if (!error) {
+        try {
+          await supabase.rpc("ensure_shop_profile");
+        } catch {
+          // Non-fatal if migration 0005 isn't applied yet
+        }
         return NextResponse.redirect(`${origin}${safeNext}`);
       }
     } catch {

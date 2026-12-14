@@ -13,25 +13,42 @@ function OfflineQueueAutoSync() {
     const supabase = createClient();
 
     const triggerSync = async () => {
-      if (!navigator.onLine) return;
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (!session) return;
+      try {
+        if (!navigator.onLine) return;
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session) return;
 
-      const res = await processOfflineQueue(supabase);
-      if (res.syncedOrders.length > 0) {
-        await queryClient.invalidateQueries({ queryKey: ["dashboard_orders"] });
-        await queryClient.invalidateQueries({ queryKey: ["orders"] });
-        await queryClient.invalidateQueries({ queryKey: ["customers"] });
-        await queryClient.invalidateQueries({
-          queryKey: ["delivery_calendar_load"],
-        });
+        // Self-heal missing profile for accounts created prior to 0001_init.sql
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("shop_id")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+        if (!profile?.shop_id) {
+          await supabase.rpc("ensure_shop_profile");
+        }
+
+        const res = await processOfflineQueue(supabase);
+        if (res.syncedOrders.length > 0) {
+          await queryClient.invalidateQueries({
+            queryKey: ["dashboard_orders"],
+          });
+          await queryClient.invalidateQueries({ queryKey: ["orders"] });
+          await queryClient.invalidateQueries({ queryKey: ["customers"] });
+          await queryClient.invalidateQueries({
+            queryKey: ["delivery_calendar_load"],
+          });
+        }
+        window.dispatchEvent(new CustomEvent("kuttu:queue-updated"));
+      } catch {
+        // Never allow background sync checks to trigger unhandled rejections
       }
-      window.dispatchEvent(new CustomEvent("kuttu:queue-updated"));
     };
 
-    triggerSync();
+    void triggerSync();
     window.addEventListener("online", triggerSync);
     return () => {
       window.removeEventListener("online", triggerSync);

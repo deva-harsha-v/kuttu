@@ -14,13 +14,19 @@ export async function POST() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile } = await supabase
       .from("profiles")
       .select("shop_id")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
-    if (profileError || !profile) {
+    let shopId = profile?.shop_id ?? null;
+    if (!shopId) {
+      const { data: ensuredShopId } = await supabase.rpc("ensure_shop_profile");
+      shopId = ensuredShopId ?? null;
+    }
+
+    if (!shopId) {
       return NextResponse.json(
         { error: "Shop profile not found" },
         { status: 403 }
@@ -39,7 +45,7 @@ export async function POST() {
     }
 
     const timestamp = Math.round(Date.now() / 1000);
-    const folder = `kuttu/${profile.shop_id}`;
+    const folder = `kuttu/${shopId}`;
 
     const signature = cloudinary.utils.api_sign_request(
       { timestamp, folder },

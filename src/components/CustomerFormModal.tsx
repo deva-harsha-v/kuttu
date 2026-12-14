@@ -171,12 +171,25 @@ export function CustomerFormModal({
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
-      const { data: profile, error: profErr } = await supabase
+      const { data: profile } = await supabase
         .from("profiles")
         .select("shop_id")
         .eq("id", user.id)
-        .single();
-      if (profErr || !profile) throw new Error("Shop profile missing");
+        .maybeSingle();
+
+      let shopId = profile?.shop_id ?? null;
+      if (!shopId) {
+        const { data: ensuredShopId, error: ensureErr } = await supabase.rpc(
+          "ensure_shop_profile"
+        );
+        if (ensureErr || !ensuredShopId) {
+          throw new Error(
+            ensureErr?.message ||
+              "Shop profile missing. Please run 0005_ensure_shop_profile.sql in Supabase."
+          );
+        }
+        shopId = ensuredShopId;
+      }
 
       let avatarPublicId: string | null = null;
       if (avatarBlob && navigator.onLine) {
@@ -191,7 +204,7 @@ export function CustomerFormModal({
         .from("customers")
         .upsert(
           {
-            shop_id: profile.shop_id,
+            shop_id: shopId,
             name: name.trim(),
             phone: normalized,
             preferred_language: preferredLanguage,
@@ -215,7 +228,7 @@ export function CustomerFormModal({
             .from("measurements")
             .upsert(
               {
-                shop_id: profile.shop_id,
+                shop_id: shopId,
                 customer_id: customer.id,
                 garment_type: blk.garmentType,
                 specs: blk.specs,
