@@ -56,6 +56,17 @@ interface MockChethipaniRow {
   recorded_at: string;
 }
 
+interface MockPoornaRow {
+  id: string;
+  shop_id: string;
+  worker_name: string;
+  entry_type: "given" | "settled";
+  lining_count: number;
+  sadha_count: number;
+  note: string | null;
+  recorded_at: string;
+}
+
 async function setupStatefulSupabaseMock(page: Page) {
   const todayStr = getIstDatePlusDays(0);
   const busyDate = getIstDatePlusDays(1);
@@ -117,6 +128,7 @@ async function setupStatefulSupabaseMock(page: Page) {
   }));
 
   const chethipaniLogs: MockChethipaniRow[] = [];
+  const poornaLogs: MockPoornaRow[] = [];
 
   function computeDashboardRows() {
     return orders
@@ -189,6 +201,25 @@ async function setupStatefulSupabaseMock(page: Page) {
       today_sent_amount: todayAmt,
       outstanding_blouses: outBlouses,
       outstanding_amount: outAmount,
+    };
+  }
+
+  function computePoornaSummary() {
+    const todayLining = poornaLogs
+      .filter((l) => l.entry_type === "given")
+      .reduce((s, l) => s + l.lining_count, 0);
+    const todaySadha = poornaLogs
+      .filter((l) => l.entry_type === "given")
+      .reduce((s, l) => s + l.sadha_count, 0);
+    const totalLining = poornaLogs.reduce((s, l) => s + l.lining_count, 0);
+    const totalSadha = poornaLogs.reduce((s, l) => s + l.sadha_count, 0);
+    return {
+      today_lining_count: todayLining,
+      today_sadha_count: todaySadha,
+      today_total_count: todayLining + todaySadha,
+      total_lining_count: totalLining,
+      total_sadha_count: totalSadha,
+      grand_total_count: totalLining + totalSadha,
     };
   }
 
@@ -515,6 +546,115 @@ async function setupStatefulSupabaseMock(page: Page) {
       });
     }
 
+    if (pathname === "/rest/v1/poorna_stitching_summary") {
+      const sum = computePoornaSummary();
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(wantsSingle ? sum : [sum]),
+      });
+    }
+
+    if (pathname === "/rest/v1/poorna_stitching_logs") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(poornaLogs),
+      });
+    }
+
+    if (pathname === "/rest/v1/rpc/give_poorna_blouses") {
+      const payload = req.postDataJSON() as {
+        p_lining_count: number;
+        p_sadha_count: number;
+        p_note: string | null;
+        p_worker_name?: string;
+      };
+      if (
+        payload.p_lining_count < 0 ||
+        payload.p_sadha_count < 0 ||
+        (payload.p_lining_count === 0 && payload.p_sadha_count === 0)
+      ) {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ message: "Invalid blouse counts" }),
+        });
+      }
+      const row: MockPoornaRow = {
+        id: `prn-${poornaLogs.length + 1}`,
+        shop_id: shopId,
+        worker_name: payload.p_worker_name || "Poorna",
+        entry_type: "given",
+        lining_count: payload.p_lining_count,
+        sadha_count: payload.p_sadha_count,
+        note: payload.p_note,
+        recorded_at: new Date().toISOString(),
+      };
+      poornaLogs.unshift(row);
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ entry: row, summary: computePoornaSummary() }),
+      });
+    }
+
+    if (pathname === "/rest/v1/rpc/settle_poorna_counts") {
+      const payload = req.postDataJSON() as {
+        p_lining_count: number;
+        p_sadha_count: number;
+        p_note: string | null;
+      };
+      const curr = computePoornaSummary();
+      if (
+        payload.p_lining_count > curr.total_lining_count ||
+        payload.p_sadha_count > curr.total_sadha_count
+      ) {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ message: "Deduction exceeds outstanding" }),
+        });
+      }
+      const row: MockPoornaRow = {
+        id: `prn-${poornaLogs.length + 1}`,
+        shop_id: shopId,
+        worker_name: "Poorna",
+        entry_type: "settled",
+        lining_count: -payload.p_lining_count,
+        sadha_count: -payload.p_sadha_count,
+        note: payload.p_note,
+        recorded_at: new Date().toISOString(),
+      };
+      poornaLogs.unshift(row);
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ entry: row, summary: computePoornaSummary() }),
+      });
+    }
+
+    if (pathname === "/rest/v1/rpc/reset_poorna_counts") {
+      const payload = req.postDataJSON() as { p_note: string | null };
+      const curr = computePoornaSummary();
+      const row: MockPoornaRow = {
+        id: `prn-${poornaLogs.length + 1}`,
+        shop_id: shopId,
+        worker_name: "Poorna",
+        entry_type: "settled",
+        lining_count: -curr.total_lining_count,
+        sadha_count: -curr.total_sadha_count,
+        note: payload.p_note,
+        recorded_at: new Date().toISOString(),
+      };
+      poornaLogs.unshift(row);
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ entry: row, summary: computePoornaSummary() }),
+      });
+    }
+
     return route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -674,5 +814,70 @@ test.describe("Kuttu Mobile Shop-Floor E2E (390x844)", () => {
 
     // Silence unused variable warning if busyDayNum wasn't directly needed
     expect(Number(busyDayNum)).toBeGreaterThan(0);
+  });
+
+  test("executes Poorna count-only tracker Scenarios 1-6 + Today/Settings integration (390x844)", async ({
+    page,
+  }) => {
+    await setupStatefulSupabaseMock(page);
+
+    await page.goto("/today");
+    await page.getByRole("link", { name: /పూర్ణ కుట్టు లెక్క/i }).click();
+    await expect(page).toHaveURL(/\/poorna/);
+
+    // Verify bilingual toggle works cleanly on /poorna & zero rupee symbols appear
+    await expect(page.getByText("Poorna Stitching Tracker")).toBeVisible();
+    await page.getByRole("button", { name: "తెలుగు" }).click();
+    await expect(page.getByText("పూర్ణ కుట్టు లెక్క").first()).toBeVisible();
+    await page.getByRole("button", { name: "EN" }).click();
+    await expect(page.getByText("Poorna Stitching Tracker")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("₹");
+
+    // Scenario 1: Initial State all 0
+    await expect(page.getByText("Day Total: 0")).toBeVisible();
+
+    const liningInput = page.getByLabel("Lining Blouse");
+    const sadhaInput = page.getByLabel("Sadha Blouse");
+
+    // Scenario 2: Give Lining = 3, Sadha = 0
+    await liningInput.fill("3");
+    await page.getByRole("button", { name: /Give to Poorna/i }).click();
+    await expect(page.getByText("Day Total: 3")).toBeVisible();
+
+    // Scenario 3: Give Lining = 0, Sadha = 5 -> Today = 8
+    await sadhaInput.fill("5");
+    await page.getByRole("button", { name: /Give to Poorna/i }).click();
+    await expect(page.getByText("Day Total: 8")).toBeVisible();
+
+    // Scenario 4: Give Both Lining = 2, Sadha = 3 + Note -> Day Total = 13, Grand Total = 13
+    await liningInput.fill("2");
+    await sadhaInput.fill("3");
+    await page.getByLabel("Note (optional)").fill("Red bundle");
+    await page.getByRole("button", { name: /Give to Poorna/i }).click();
+    await expect(page.getByText("Day Total: 13")).toBeVisible();
+    await expect(page.getByText("13 Blouses")).toBeVisible();
+    await expect(page.getByText("Red bundle")).toBeVisible();
+
+    // Scenario 5: Minus Specific Counts (Lining -2, Sadha -3 -> 8 remaining, Today stays 13)
+    await page.getByRole("button", { name: /Reset \/ Minus Count/i }).click();
+    await page.getByLabel("Minus Lining Count").fill("2");
+    await page.getByLabel("Minus Sadha Count").fill("3");
+    await page.getByRole("button", { name: /Confirm Settlement/i }).click();
+    await expect(page.getByText("8 Blouses")).toBeVisible();
+    await expect(page.getByText("Day Total: 13")).toBeVisible();
+
+    // Scenario 6: Reset All to Zero (confirmation step -> 0 remaining, history intact)
+    await page.getByRole("button", { name: /Reset \/ Minus Count/i }).click();
+    await page.getByRole("button", { name: /Reset All to Zero/i }).click();
+    await page.getByRole("button", { name: /Confirm Settlement/i }).click();
+    await page.getByRole("button", { name: /Confirm Reset to 0/i }).click();
+    await expect(page.getByText("0 Blouses")).toBeVisible();
+    await expect(page.getByText("Red bundle")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("₹");
+
+    // Scenario 10: Verify Settings -> Workers link navigates to /poorna
+    await page.getByRole("link", { name: "Settings" }).click();
+    await page.getByRole("link", { name: /Poorna Stitching Tracker/i }).click();
+    await expect(page).toHaveURL(/\/poorna/);
   });
 });

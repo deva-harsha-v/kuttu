@@ -14,11 +14,13 @@ import {
   PackageCheck,
   Plus,
   RotateCcw,
+  Scissors,
   WifiOff,
 } from "lucide-react";
 import { OrderCardSkeleton } from "@/components/Skeletons";
 import { EmptyState } from "@/components/EmptyState";
 import { DeliveryCalendarModal } from "@/components/DeliveryCalendarModal";
+import { usePoornaSummary } from "@/lib/hooks/usePoornaTracker";
 import { createClient } from "@/lib/supabase/client";
 import type {
   ChethipaniSummary,
@@ -54,6 +56,8 @@ export default function TodayPage() {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [undoToast, setUndoToast] = useState<UndoToastState | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { data: poornaSummary } = usePoornaSummary();
 
   const { data: chethipaniSummary } = useQuery<ChethipaniSummary>({
     queryKey: ["chethipani_summary"],
@@ -329,7 +333,7 @@ export default function TodayPage() {
         </div>
       </header>
 
-      {/* Quick-Access Register Strip: Chethipani & Pre-Order Delivery Calendar */}
+      {/* Quick-Access Register Strip: Chethipani, Poorna & Delivery Calendar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <Link
           href="/chethipani"
@@ -363,10 +367,37 @@ export default function TodayPage() {
           </div>
         </Link>
 
+        <Link
+          href="/poorna"
+          className="register-card min-h-[60px] flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 active:bg-[#FAF7F0] transition"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1E1B4B] text-[#EAB308]">
+              <Scissors className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-black text-[#6B1D2F]">
+                {t.poorna.cardTitle}
+              </div>
+              <div className="truncate text-[11px] font-semibold text-[#1E1B4B]/65">
+                {t.poorna.cardSubtitle}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {poornaSummary && poornaSummary.grand_total_count > 0 && (
+              <span className="rounded-lg bg-[#6B1D2F]/10 px-2 py-1 text-[11px] font-black text-[#6B1D2F] tabular-nums">
+                {poornaSummary.total_lining_count}L · {poornaSummary.total_sadha_count}S
+              </span>
+            )}
+            <ChevronRight className="h-4 w-4 text-[#6B1D2F]/60" />
+          </div>
+        </Link>
+
         <button
           type="button"
           onClick={() => setCalendarOpen(true)}
-          className="register-card min-h-[60px] flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left active:bg-[#FAF7F0] transition"
+          className="register-card sm:col-span-2 min-h-[60px] flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left active:bg-[#FAF7F0] transition"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAB308] text-[#1E1B4B] border border-[#CA8A04]/40">

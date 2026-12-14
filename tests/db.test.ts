@@ -24,6 +24,10 @@ const sql0005 = fs.readFileSync(
   path.join(migrationsDir, "0005_ensure_shop_profile.sql"),
   "utf8"
 );
+const sql0007 = fs.readFileSync(
+  path.join(migrationsDir, "0007_poorna_stitching_tracker.sql"),
+  "utf8"
+);
 
 describe("SQL Migration Static Integrity & Security Audit (0001–0005)", () => {
   it("enables RLS and enforces shop_id = current_shop_id() across all tenant tables", () => {
@@ -99,6 +103,26 @@ describe("SQL Migration Static Integrity & Security Audit (0001–0005)", () => 
     expect(sql0003).toContain("group by o.delivery_date;");
     expect(sql0004).toContain("grant select on public.delivery_calendar_load to authenticated;");
     expect(sql0005).toContain("create or replace function ensure_shop_profile() returns uuid");
+  });
+
+  it("defines count-only append-only Poorna ledger, RLS, IST summary view, and locking RPCs", () => {
+    expect(sql0007).toContain("create table if not exists public.poorna_stitching_logs");
+    expect(sql0007).toContain("entry_type text not null check (entry_type in ('given', 'settled'))");
+    expect(sql0007).toContain("constraint poorna_valid_entry check");
+    expect(sql0007).toContain("create index if not exists poorna_logs_shop_date_idx");
+    expect(sql0007).toContain("alter table public.poorna_stitching_logs enable row level security;");
+    expect(sql0007).toContain("using (shop_id = current_shop_id())");
+    expect(sql0007).toContain("with check (shop_id = current_shop_id())");
+    expect(sql0007).toContain("revoke update, delete on table public.poorna_stitching_logs from authenticated;");
+    expect(sql0007).toContain("create trigger poorna_logs_immutable");
+    expect(sql0007).toContain("create view public.poorna_stitching_summary with (security_invoker = true) as");
+    expect(sql0007).toContain("now() at time zone 'Asia/Kolkata'");
+    expect(sql0007).toContain("create or replace function public.give_poorna_blouses(");
+    expect(sql0007).toContain("create or replace function public.settle_poorna_counts(");
+    expect(sql0007).toContain("create or replace function public.reset_poorna_counts(");
+    expect(sql0007).toContain("perform 1 from public.shops where id = v_shop for update;");
+    // Strictly count-only: no rupee/amount/price columns
+    expect(sql0007).not.toMatch(/\b(amount|price|rate_per_blouse|rupee)\b/i);
   });
 });
 
@@ -258,6 +282,54 @@ describe.skipIf(!hasLiveSupabase)(
         .eq("delivery_date", istToday);
       expect(calRows?.[0]?.order_count).toBe(1);
       expect(calRows?.[0]?.total_quantity).toBe(2);
+
+      // Poorna count-only tracker Scenarios 1-9
+      const { data: poorna0 } = await clientA
+        .from("poorna_stitching_summary")
+        .select("*")
+        .single();
+      expect(poorna0.grand_total_count).toBe(0);
+
+      await clientA.rpc("give_poorna_blouses", { p_lining_count: 3, p_sadha_count: 0 });
+      await clientA.rpc("give_poorna_blouses", { p_lining_count: 0, p_sadha_count: 5 });
+      await clientA.rpc("give_poorna_blouses", { p_lining_count: 2, p_sadha_count: 3, p_note: "Batch" });
+      const { data: poornaAfterGiven } = await clientA
+        .from("poorna_stitching_summary")
+        .select("*")
+        .single();
+      expect(poornaAfterGiven.today_lining_count).toBe(5);
+      expect(poornaAfterGiven.today_sadha_count).toBe(8);
+      expect(poornaAfterGiven.today_total_count).toBe(13);
+      expect(poornaAfterGiven.grand_total_count).toBe(13);
+
+      // Tenant isolation: Shop B sees 0 Poorna rows
+      const { data: bPoorna } = await clientB.from("poorna_stitching_logs").select("*");
+      expect(bPoorna).toEqual([]);
+
+      // Oversized deduction rejected
+      const { error: badSettle } = await clientA.rpc("settle_poorna_counts", {
+        p_lining_count: 99,
+        p_sadha_count: 0,
+      });
+      expect(badSettle).not.toBeNull();
+
+      await clientA.rpc("settle_poorna_counts", { p_lining_count: 2, p_sadha_count: 3 });
+      const { data: poornaMid } = await clientA
+        .from("poorna_stitching_summary")
+        .select("*")
+        .single();
+      expect(poornaMid.total_lining_count).toBe(3);
+      expect(poornaMid.total_sadha_count).toBe(5);
+      expect(poornaMid.grand_total_count).toBe(8);
+
+      await clientA.rpc("reset_poorna_counts", { p_note: "Done" });
+      const { data: poornaReset } = await clientA
+        .from("poorna_stitching_summary")
+        .select("*")
+        .single();
+      expect(poornaReset.total_lining_count).toBe(0);
+      expect(poornaReset.total_sadha_count).toBe(0);
+      expect(poornaReset.grand_total_count).toBe(0);
 
       if (uA.user) await admin.auth.admin.deleteUser(uA.user.id);
       if (uB.user) await admin.auth.admin.deleteUser(uB.user.id);

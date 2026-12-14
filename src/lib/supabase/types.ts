@@ -34,6 +34,10 @@ export type ChethipaniEntryType = "sent" | "settled";
 
 export type ChethipaniSettleMode = "full_reset" | "by_blouses" | "by_amount";
 
+export type PoornaEntryType = "given" | "settled";
+
+export type PoornaSettleMode = "reset_all" | "minus_counts";
+
 export type Shop = {
   id: string;
   name: string;
@@ -134,6 +138,31 @@ export type ChethipaniSummary = {
   today_sent_amount: number;
   outstanding_blouses: number;
   outstanding_amount: number;
+};
+
+export type PoornaStitchingLog = {
+  id: string;
+  shop_id: string;
+  worker_name: string;
+  entry_type: PoornaEntryType;
+  lining_count: number;
+  sadha_count: number;
+  note: string | null;
+  recorded_at: string;
+};
+
+export type PoornaStitchingSummary = {
+  today_lining_count: number;
+  today_sadha_count: number;
+  today_total_count: number;
+  total_lining_count: number;
+  total_sadha_count: number;
+  grand_total_count: number;
+};
+
+export type PoornaRpcResponse = {
+  entry: PoornaStitchingLog;
+  summary: PoornaStitchingSummary;
 };
 
 export type CalendarOrderSummary = {
@@ -254,6 +283,23 @@ export type SettleChethipaniRpcParams = {
   p_rate_per_blouse: number;
   p_worker_name: string | null;
   p_note: string | null;
+};
+
+export type GivePoornaRpcParams = {
+  p_lining_count: number;
+  p_sadha_count: number;
+  p_note?: string | null;
+  p_worker_name?: string;
+};
+
+export type SettlePoornaRpcParams = {
+  p_lining_count: number;
+  p_sadha_count: number;
+  p_note?: string | null;
+};
+
+export type ResetPoornaRpcParams = {
+  p_note?: string | null;
 };
 
 export type Database = {
@@ -414,6 +460,21 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      poorna_stitching_logs: {
+        Row: PoornaStitchingLog;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          worker_name?: string;
+          entry_type: PoornaEntryType;
+          lining_count?: number;
+          sadha_count?: number;
+          note?: string | null;
+          recorded_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       dashboard_orders: {
@@ -422,6 +483,10 @@ export type Database = {
       };
       chethipani_summary: {
         Row: ChethipaniSummary;
+        Relationships: [];
+      };
+      poorna_stitching_summary: {
+        Row: PoornaStitchingSummary;
         Relationships: [];
       };
       delivery_calendar_load: {
@@ -453,6 +518,18 @@ export type Database = {
       settle_chethipani: {
         Args: SettleChethipaniRpcParams;
         Returns: ChethipaniLog;
+      };
+      give_poorna_blouses: {
+        Args: GivePoornaRpcParams;
+        Returns: PoornaRpcResponse;
+      };
+      settle_poorna_counts: {
+        Args: SettlePoornaRpcParams;
+        Returns: PoornaRpcResponse;
+      };
+      reset_poorna_counts: {
+        Args: ResetPoornaRpcParams;
+        Returns: PoornaRpcResponse;
       };
     };
   };

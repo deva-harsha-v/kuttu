@@ -1,17 +1,21 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ChevronRight,
   Cloud,
   CloudOff,
   Fingerprint,
+  HandCoins,
   Languages,
   Loader2,
   Lock,
   LogOut,
   RefreshCw,
+  Scissors,
   ShieldCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -459,6 +463,50 @@ export default function SettingsPage() {
             {pinMessage.text}
           </p>
         )}
+      </section>
+
+      {/* Workers & Count Registers */}
+      <section className="register-card rounded-2xl p-4 space-y-2.5">
+        <div className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
+          {t.settings.workersSection}
+        </div>
+        <div className="grid grid-cols-1 gap-2">
+          <Link
+            href="/poorna"
+            className="min-h-[56px] flex items-center justify-between gap-3 rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 py-2.5 active:bg-[#F3EDE0] transition"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Scissors className="h-5 w-5 shrink-0 text-[#6B1D2F]" />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-extrabold text-[#1E1B4B]">
+                  {t.poorna.title}
+                </div>
+                <div className="truncate text-[11px] font-semibold text-[#1E1B4B]/65">
+                  {t.poorna.subtitle}
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#6B1D2F]/60" />
+          </Link>
+
+          <Link
+            href="/chethipani"
+            className="min-h-[56px] flex items-center justify-between gap-3 rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 py-2.5 active:bg-[#F3EDE0] transition"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <HandCoins className="h-5 w-5 shrink-0 text-[#6B1D2F]" />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-extrabold text-[#1E1B4B]">
+                  {t.chethipani.title}
+                </div>
+                <div className="truncate text-[11px] font-semibold text-[#1E1B4B]/65">
+                  {t.chethipani.subtitle}
+                </div>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#6B1D2F]/60" />
+          </Link>
+        </div>
       </section>
 
       {/* Account */}
