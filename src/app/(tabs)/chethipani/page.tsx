@@ -52,11 +52,11 @@ function getRateSnapshot(): string {
   } catch {
     // ignore storage errors
   }
-  return "15";
+  return "20";
 }
 
 function getServerRateSnapshot(): string {
-  return "15";
+  return "20";
 }
 
 function getIstDateKey(isoTimestamp: string): string {
@@ -759,7 +759,7 @@ export default function ChethipaniPage() {
         open={settleModalOpen}
         onClose={() => setSettleModalOpen(false)}
         summary={currentSummary}
-        defaultRate={activeRate > 0 ? activeRate : 15}
+        defaultRate={activeRate > 0 ? activeRate : 20}
         onSettled={() => {
           setFeedback({
             type: "success",

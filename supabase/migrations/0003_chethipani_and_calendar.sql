@@ -8,7 +8,7 @@ create table if not exists chethipani_logs (
   shop_id uuid not null references shops(id) on delete cascade,
   entry_type text not null check (entry_type in ('sent', 'settled')),
   blouse_count int not null,
-  rate_per_blouse numeric(10,2) not null default 15 check (rate_per_blouse > 0),
+  rate_per_blouse numeric(10,2) not null default 20 check (rate_per_blouse > 0),
   amount numeric(10,2) not null,
   worker_name text,
   note text,
@@ -66,14 +66,14 @@ cross join today t;
 -- 3. Transactional RPCs for Chethipani
 create or replace function send_chethipani(
   p_blouse_count int,
-  p_rate_per_blouse numeric default 15,
+  p_rate_per_blouse numeric default 20,
   p_worker_name text default null,
   p_note text default null
 ) returns chethipani_logs
 language plpgsql security definer set search_path = public as $$
 declare
   v_shop uuid := current_shop_id();
-  v_rate numeric(10,2) := round(coalesce(p_rate_per_blouse, 15), 2);
+  v_rate numeric(10,2) := round(coalesce(p_rate_per_blouse, 20), 2);
   v_amount numeric(10,2);
   v_row chethipani_logs;
 begin
@@ -110,7 +110,7 @@ create or replace function settle_chethipani(
   p_mode text,
   p_blouse_count int default 0,
   p_amount numeric default 0,
-  p_rate_per_blouse numeric default 15,
+  p_rate_per_blouse numeric default 20,
   p_worker_name text default null,
   p_note text default null
 ) returns chethipani_logs
@@ -121,7 +121,7 @@ declare
   v_out_amount numeric(10,2);
   v_delta_blouses int := 0;
   v_delta_amount numeric(10,2) := 0;
-  v_rate numeric(10,2) := round(greatest(coalesce(p_rate_per_blouse, 15), 1), 2);
+  v_rate numeric(10,2) := round(greatest(coalesce(p_rate_per_blouse, 20), 1), 2);
   v_calc_amount numeric(10,2);
   v_row chethipani_logs;
 begin
@@ -148,7 +148,7 @@ begin
     if v_delta_blouses < 0 and v_delta_amount < 0 then
       v_rate := round(abs(v_delta_amount) / abs(v_delta_blouses), 2);
       if v_rate <= 0 then
-        v_rate := 15;
+        v_rate := 20;
       end if;
     end if;
 

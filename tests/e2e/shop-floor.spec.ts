@@ -649,16 +649,16 @@ test.describe("Kuttu Mobile Shop-Floor E2E (390x844)", () => {
     await expect(page.getByText("Delivered").first()).toBeVisible();
     await page.getByRole("button", { name: "Close" }).click();
 
-    // 5. Chethipani Send +4 @ ₹15 (= ₹60) and Settle 2 Blouses (= ₹30 remaining)
+    // 5. Chethipani Send +4 @ ₹20 (= ₹80) and Settle 2 Blouses (= ₹40 remaining)
     await page.getByRole("link", { name: /Today/i }).click();
     await page.getByRole("link", { name: /చేతిపని లెక్క|Chethipani/i }).click();
     await expect(page).toHaveURL(/\/chethipani/);
 
     await page.getByRole("button", { name: "+3" }).click(); // 1 + 3 = 4
-    await expect(page.getByText("Total: ₹60")).toBeVisible();
+    await expect(page.getByText("Total: ₹80")).toBeVisible();
     await page.getByRole("button", { name: /Send Blouses/i }).click();
 
-    await expect(page.getByText("4 Blouses · ₹60").first()).toBeVisible();
+    await expect(page.getByText("4 Blouses · ₹80").first()).toBeVisible();
     await expect(page.getByText("+4 Blouses")).toBeVisible();
 
     await page.getByRole("button", { name: /Pay \/ Settle Worker/i }).click();
@@ -667,7 +667,7 @@ test.describe("Kuttu Mobile Shop-Floor E2E (390x844)", () => {
     await page.getByRole("button", { name: /Confirm Settlement/i }).click();
 
     await expect(
-      page.getByText("2 Blouses · ₹30", { exact: true })
+      page.getByText("2 Blouses · ₹40", { exact: true })
     ).toBeVisible();
     await expect(page.getByText("+4 Blouses")).toBeVisible();
     await expect(page.getByText("-2 Blouses")).toBeVisible();
