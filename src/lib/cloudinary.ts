@@ -37,8 +37,20 @@ export async function uploadCompressedBlobToCloudinary(
   const { timestamp, folder, signature, apiKey, cloudName } =
     (await signRes.json()) as SignedUploadPayload;
 
+  const uploadBlob =
+    blob instanceof Blob
+      ? blob
+      : new Blob(
+          [
+            typeof (blob as Blob).arrayBuffer === "function"
+              ? await (blob as Blob).arrayBuffer()
+              : new Uint8Array(),
+          ],
+          { type: (blob as Blob).type || "image/webp" }
+        );
+
   const formData = new FormData();
-  formData.append("file", blob, "fabric.webp");
+  formData.append("file", uploadBlob, "fabric.webp");
   formData.append("api_key", apiKey);
   formData.append("timestamp", String(timestamp));
   formData.append("signature", signature);

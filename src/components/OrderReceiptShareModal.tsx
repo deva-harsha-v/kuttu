@@ -217,7 +217,7 @@ export function OrderReceiptShareModal({
             </h2>
             <p className="text-sm font-bold text-[#1E1B4B]/70">
               {lang === "te"
-                ? `${customerName}${t.wizard.notifyPrompt}`
+                ? `${customerName} ${t.wizard.notifyPrompt} ${t.wizard.viaWhatsApp}`
                 : `${t.wizard.notifyPrompt} ${customerName} ${t.wizard.viaWhatsApp}`}
             </p>
             {isOffline && (
