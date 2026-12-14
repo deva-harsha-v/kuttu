@@ -28,10 +28,38 @@ body {
   background-color: #FAF7F0;
   background-image: linear-gradient(
     to bottom,
-    transparent 39px,
-    rgba(231, 224, 210, 0.45) 40px
+    transparent 35px,
+    rgba(216, 206, 187, 0.34) 36px
   );
-  background-size: 100% 40px;
+  background-size: 100% 36px;
+}
+
+/* Warm vellum register card */
+.register-card {
+  background-color: #FFFDF9;
+  border: 1px solid #E2D9C8;
+  box-shadow: 0 1px 2px rgba(30, 27, 75, 0.04), 0 1px 0 rgba(216, 206, 187, 0.55);
+}
+
+/* Dashed sewing-stitch divider */
+.register-stitch {
+  border-top: 1px dashed #D8CEBB;
+}
+
+/* Measuring-tape accent rule */
+.tape-rule {
+  height: 4px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #EAB308 0px,
+    #EAB308 10px,
+    #1E1B4B 10px,
+    #1E1B4B 11px,
+    #EAB308 11px,
+    #EAB308 18px,
+    #1E1B4B 18px,
+    #1E1B4B 19px
+  );
 }
 
 .tabular-nums {

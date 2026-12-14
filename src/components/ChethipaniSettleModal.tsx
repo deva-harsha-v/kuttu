@@ -160,11 +160,13 @@ export function ChethipaniSettleModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 border-[#E7E0D2] bg-[#FAF7F0] p-5 pb-8 shadow-2xl space-y-4"
+        className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E2D9C8] bg-[#FAF7F0] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="tape-rule" />
+        <div className="p-5 pb-8 space-y-4">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#E7E0D2] pb-3">
+        <div className="flex items-center justify-between border-b border-[#E2D9C8] pb-3">
           <div>
             <h2 className="text-xl font-black text-[#6B1D2F]">
               {t.chethipani.settleModalTitle}
@@ -419,6 +421,7 @@ export function ChethipaniSettleModal({
               : t.chethipani.confirmSettle}
           </span>
         </button>
+        </div>
       </div>
     </div>
   );

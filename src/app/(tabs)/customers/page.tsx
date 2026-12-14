@@ -181,14 +181,14 @@ export default function CustomersPage() {
 
   return (
     <div className="px-4 pt-4 pb-6 space-y-4">
-      <header className="flex items-center justify-between gap-2 border-b-2 border-[#E7E0D2] pb-3">
-        <h1 className="text-2xl font-black tracking-tight text-[#6B1D2F]">
+      <header className="flex items-center justify-between gap-2 border-b border-[#E2D9C8] pb-3">
+        <h1 className="border-l-4 border-[#6B1D2F] pl-2.5 text-2xl font-black tracking-tight text-[#6B1D2F]">
           {t.customers.title}
         </h1>
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-[#EAB308] px-3.5 text-sm font-extrabold text-[#1E1B4B] shadow-xs active:scale-95"
+          className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl bg-[#EAB308] border border-[#CA8A04]/70 px-3.5 text-sm font-extrabold text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition"
         >
           <UserPlus className="h-4 w-4" />
           <span>{t.customers.addCustomer}</span>
@@ -198,7 +198,7 @@ export default function CustomersPage() {
       {/* Search Bar with numeric/text toggle */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#1E1B4B]/50" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#1E1B4B]/45" />
           <input
             ref={searchRef}
             type={numericMode ? "tel" : "text"}
@@ -210,7 +210,7 @@ export default function CustomersPage() {
                 ? t.customers.searchPlaceholder
                 : t.customers.searchNamePlaceholder
             }
-            className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-white pl-11 pr-10 text-lg font-bold tabular-nums text-[#1E1B4B] focus:border-[#6B1D2F] focus:outline-none"
+            className="min-h-[56px] w-full rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] pl-11 pr-10 text-lg font-bold tabular-nums text-[#1E1B4B] shadow-2xs focus:border-2 focus:border-[#6B1D2F] focus:outline-none"
           />
           {searchTerm && (
             <button
@@ -227,7 +227,7 @@ export default function CustomersPage() {
         <button
           type="button"
           onClick={toggleKeyboardMode}
-          className="min-h-[56px] min-w-[64px] flex flex-col items-center justify-center rounded-2xl border-2 border-[#E7E0D2] bg-white px-2 text-xs font-extrabold text-[#6B1D2F] active:scale-95"
+          className="register-card min-h-[56px] min-w-[64px] flex flex-col items-center justify-center rounded-2xl px-2 text-xs font-extrabold text-[#6B1D2F] active:scale-95"
         >
           <Keyboard className="h-4 w-4 mb-0.5" />
           <span>
@@ -277,10 +277,10 @@ export default function CustomersPage() {
                   setEditedFitNotes(null);
                   setSaveNotice(null);
                 }}
-                className="min-h-[68px] w-full flex items-center justify-between gap-3 rounded-2xl border-2 border-[#E7E0D2] bg-white px-3.5 py-3 text-left shadow-xs active:bg-[#FAF7F0]"
+                className="register-card min-h-[64px] w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3 text-left active:bg-[#FAF7F0] transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#E7E0D2] bg-[#FAF7F0] flex items-center justify-center">
+                  <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#E2D9C8] bg-[#FAF7F0] flex items-center justify-center">
                     {avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -434,10 +434,10 @@ export default function CustomersPage() {
                         setEditedFitNotes(null);
                         setSaveNotice(null);
                       }}
-                      className={`min-h-[74px] min-w-[88px] shrink-0 flex flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-2 text-xs font-extrabold transition ${
+                      className={`min-h-[70px] min-w-[84px] shrink-0 flex flex-col items-center justify-center gap-1 rounded-2xl px-3 py-2 text-xs font-extrabold transition ${
                         active
-                          ? "border-[#EAB308] bg-[#6B1D2F] text-[#FAF7F0]"
-                          : "border-[#E7E0D2] bg-white text-[#1E1B4B]"
+                          ? "border-2 border-[#EAB308] bg-[#6B1D2F] text-[#FAF7F0] shadow-xs"
+                          : "border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
                       }`}
                     >
                       <GarmentIcon type={gt} className="h-5 w-5" />
@@ -484,7 +484,7 @@ export default function CustomersPage() {
 
             {/* Past Fit History */}
             {versionHistory.length > 0 && (
-              <section className="space-y-2 rounded-2xl border-2 border-[#E7E0D2] bg-white p-4">
+              <section className="register-card space-y-2 rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#6B1D2F]">
                   <History className="h-4 w-4" />
                   <span>{t.customers.pastVersions}</span>
@@ -533,7 +533,7 @@ export default function CustomersPage() {
                         setSelectedCustomer(null);
                         router.push(`/orders?id=${ord.id}`);
                       }}
-                      className="min-h-[56px] w-full flex items-center justify-between rounded-2xl border-2 border-[#E7E0D2] bg-white px-4 py-3 text-left"
+                      className="register-card min-h-[56px] w-full flex items-center justify-between rounded-2xl px-4 py-3 text-left active:bg-[#FAF7F0] transition"
                     >
                       <div>
                         <span className="font-extrabold text-[#6B1D2F] tabular-nums">

@@ -340,12 +340,12 @@ export default function ChethipaniPage() {
   return (
     <div className="px-4 pt-4 pb-8 space-y-4">
       {/* Header */}
-      <header className="flex items-center justify-between gap-2 border-b-2 border-[#E7E0D2] pb-3">
+      <header className="flex items-center justify-between gap-2 border-b border-[#E2D9C8] pb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/today"
             aria-label="Back to Today"
-            className="min-h-[48px] min-w-[48px] shrink-0 flex items-center justify-center rounded-xl border-2 border-[#E7E0D2] bg-white text-[#1E1B4B]"
+            className="min-h-[48px] min-w-[48px] shrink-0 flex items-center justify-center rounded-xl border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B] shadow-2xs"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
@@ -362,7 +362,7 @@ export default function ChethipaniPage() {
         <button
           type="button"
           onClick={() => setLang(lang === "en" ? "te" : "en")}
-          className="min-h-[44px] shrink-0 rounded-xl border-2 border-[#E7E0D2] bg-white px-3 text-xs font-extrabold text-[#6B1D2F]"
+          className="min-h-[44px] shrink-0 rounded-xl border border-[#E2D9C8] bg-[#FFFDF9] px-3 text-xs font-extrabold text-[#6B1D2F] shadow-2xs active:bg-[#F3EDE0]"
         >
           {lang === "en" ? "తెలుగు" : "EN"}
         </button>
@@ -403,23 +403,26 @@ export default function ChethipaniPage() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Today's Sent Card */}
-        <div className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 shadow-xs space-y-1">
-          <span className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
-            {t.chethipani.todaySent}
-          </span>
-          {summaryLoading ? (
-            <div className="h-8 w-40 rounded-lg skeleton-shimmer" />
-          ) : (
-            <div className="text-2xl font-black text-[#1E1B4B] tabular-nums">
-              {currentSummary.today_sent_blouses}{" "}
-              {blouseWord(currentSummary.today_sent_blouses)} · ₹
-              {Number(currentSummary.today_sent_amount).toLocaleString("en-IN")}
-            </div>
-          )}
+        <div className="register-card overflow-hidden rounded-2xl">
+          <div className="h-1 bg-[#EAB308]" />
+          <div className="p-4 space-y-1">
+            <span className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
+              {t.chethipani.todaySent}
+            </span>
+            {summaryLoading ? (
+              <div className="h-8 w-40 rounded-lg skeleton-shimmer" />
+            ) : (
+              <div className="text-2xl font-black text-[#1E1B4B] tabular-nums">
+                {currentSummary.today_sent_blouses}{" "}
+                {blouseWord(currentSummary.today_sent_blouses)} · ₹
+                {Number(currentSummary.today_sent_amount).toLocaleString("en-IN")}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Outstanding Balance Card */}
-        <div className="rounded-2xl border-2 border-[#6B1D2F] bg-[#6B1D2F] p-4 text-[#FAF7F0] shadow-xs space-y-2.5">
+        <div className="rounded-2xl border border-[#521423] bg-[#6B1D2F] p-4 text-[#FAF7F0] shadow-sm space-y-2.5">
           <div>
             <span className="text-xs font-black uppercase tracking-wider text-[#EAB308]">
               {t.chethipani.outstandingBalance}
@@ -440,7 +443,7 @@ export default function ChethipaniPage() {
           <button
             type="button"
             onClick={() => setSettleModalOpen(true)}
-            className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-xl bg-[#FAF7F0] px-3 text-sm font-black text-[#6B1D2F] active:scale-95 transition"
+            className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-xl bg-[#FAF7F0] px-3 text-sm font-black text-[#6B1D2F] shadow-xs active:scale-95 transition"
           >
             <HandCoins className="h-5 w-5 shrink-0" />
             <span>{t.chethipani.paySettleWorker}</span>
@@ -449,7 +452,7 @@ export default function ChethipaniPage() {
       </div>
 
       {/* Editable Default Rate */}
-      <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-3.5 space-y-2">
+      <section className="register-card rounded-2xl p-3.5 space-y-2">
         <div className="flex items-center justify-between gap-3">
           <label
             htmlFor="chethipani-rate"
@@ -466,7 +469,7 @@ export default function ChethipaniPage() {
               min={1}
               value={rateText}
               onChange={(e) => updatePersistedRate(e.target.value)}
-              className="min-h-[48px] w-full rounded-xl border-2 border-[#E7E0D2] bg-[#FAF7F0] pl-8 pr-3 text-right text-lg font-black tabular-nums text-[#1E1B4B] focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+              className="min-h-[48px] w-full rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] pl-8 pr-3 text-right text-lg font-black tabular-nums text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -476,7 +479,7 @@ export default function ChethipaniPage() {
       </section>
 
       {/* Send Blouses Entry Section */}
-      <section className="rounded-3xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3.5 shadow-xs">
+      <section className="register-card rounded-3xl p-4 space-y-3.5">
         <h2 className="text-base font-black text-[#6B1D2F]">
           {t.chethipani.sendSectionTitle}
         </h2>
@@ -489,7 +492,7 @@ export default function ChethipaniPage() {
               setCountText(String(Math.max(1, (parsedCount || 1) - 1)))
             }
             aria-label="Decrease blouse count"
-            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] text-[#1E1B4B] active:scale-95"
+            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] text-[#1E1B4B] active:scale-95"
           >
             <Minus className="h-5 w-5" />
           </button>
@@ -505,14 +508,14 @@ export default function ChethipaniPage() {
               if (feedback) setFeedback(null);
             }}
             aria-label={t.chethipani.quantityLabel}
-            className="min-h-[56px] flex-1 min-w-0 rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-3 text-center text-3xl font-black tabular-nums text-[#1E1B4B] focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+            className="min-h-[56px] flex-1 min-w-0 rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] px-3 text-center text-3xl font-black tabular-nums text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
           />
 
           <button
             type="button"
             onClick={() => setCountText(String((parsedCount || 0) + 1))}
             aria-label="Increase blouse count"
-            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] text-[#1E1B4B] active:scale-95"
+            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] text-[#1E1B4B] active:scale-95"
           >
             <Plus className="h-5 w-5" />
           </button>
@@ -525,7 +528,7 @@ export default function ChethipaniPage() {
               key={inc}
               type="button"
               onClick={() => setCountText(String((parsedCount || 0) + inc))}
-              className="min-h-[48px] rounded-xl border-2 border-[#EAB308]/60 bg-[#EAB308]/15 text-sm font-black tabular-nums text-[#1E1B4B] active:bg-[#EAB308]"
+              className="min-h-[48px] rounded-xl border border-[#CA8A04]/45 bg-[#EAB308]/15 text-sm font-black tabular-nums text-[#1E1B4B] active:bg-[#EAB308]"
             >
               +{inc}
             </button>
@@ -539,26 +542,28 @@ export default function ChethipaniPage() {
             value={workerName}
             onChange={(e) => setWorkerName(e.target.value)}
             placeholder={t.chethipani.workerNamePlaceholder}
-            className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-3.5 text-sm font-bold text-[#1E1B4B] focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+            className="min-h-[56px] w-full rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 text-sm font-bold text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
           />
           <input
             type="text"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t.chethipani.notePlaceholder}
-            className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-3.5 text-sm font-medium text-[#1E1B4B] focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+            className="min-h-[56px] w-full rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 text-sm font-medium text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
           />
         </div>
 
         {/* Calculated Total Strip */}
-        <div className="flex items-center justify-between rounded-2xl bg-[#FAF7F0] border border-[#E7E0D2] px-4 py-3 text-sm font-extrabold">
-          <span className="text-[#1E1B4B]/75 tabular-nums">
-            {parsedCount} × ₹{activeRate}
-          </span>
-          <span className="text-xl font-black text-[#6B1D2F] tabular-nums">
-            {t.chethipani.calculatedTotal}: ₹
-            {calculatedTotal.toLocaleString("en-IN")}
-          </span>
+        <div className="register-stitch pt-3">
+          <div className="flex items-center justify-between rounded-2xl bg-[#FAF7F0] border border-[#E2D9C8] px-4 py-3 text-sm font-extrabold">
+            <span className="text-[#1E1B4B]/75 tabular-nums">
+              {parsedCount} × ₹{activeRate}
+            </span>
+            <span className="text-xl font-black text-[#6B1D2F] tabular-nums">
+              {t.chethipani.calculatedTotal}: ₹
+              {calculatedTotal.toLocaleString("en-IN")}
+            </span>
+          </div>
         </div>
 
         {/* Primary Send Blouses CTA */}
@@ -566,7 +571,7 @@ export default function ChethipaniPage() {
           type="button"
           disabled={sendMutation.isPending}
           onClick={() => sendMutation.mutate()}
-          className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-4 text-base font-black text-[#1E1B4B] shadow-sm active:scale-95 disabled:opacity-60"
+          className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] border border-[#CA8A04]/70 px-4 text-base font-black text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition disabled:opacity-60"
         >
           {sendMutation.isPending ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -636,10 +641,10 @@ export default function ChethipaniPage() {
                     return (
                       <div
                         key={entry.id}
-                        className={`rounded-2xl border-2 p-3.5 bg-white ${
+                        className={`rounded-2xl border p-3.5 ${
                           isSent
-                            ? "border-[#E7E0D2]"
-                            : "border-[#16A34A]/35 bg-[#DCFCE7]/25"
+                            ? "border-[#E2D9C8] bg-[#FFFDF9] shadow-[0_1px_2px_rgba(30,27,75,0.03)]"
+                            : "border-[#16A34A]/40 bg-[#DCFCE7]/30"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">

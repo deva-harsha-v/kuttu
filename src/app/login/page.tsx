@@ -103,12 +103,14 @@ function LoginContent() {
           </p>
         </div>
 
-        <div className="rounded-3xl border-2 border-[#E7E0D2] bg-white p-5 shadow-sm space-y-4">
+        <div className="register-card overflow-hidden rounded-3xl">
+          <div className="tape-rule" />
+          <div className="p-5 space-y-4">
           <button
             type="button"
             disabled={loading}
             onClick={handleGoogleLogin}
-            className="min-h-[56px] w-full flex items-center justify-center gap-3 rounded-2xl bg-[#EAB308] px-4 text-base font-extrabold text-[#1E1B4B] shadow-xs active:scale-95 transition disabled:opacity-60"
+            className="min-h-[56px] w-full flex items-center justify-center gap-3 rounded-2xl bg-[#EAB308] border border-[#CA8A04]/70 px-4 text-base font-extrabold text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -159,6 +161,7 @@ function LoginContent() {
               {displayError}
             </p>
           )}
+          </div>
         </div>
       </main>
 

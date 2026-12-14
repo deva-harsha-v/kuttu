@@ -8,7 +8,7 @@ export function OrderCardSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-3.5 space-y-3"
+          className="register-card rounded-2xl p-3.5 space-y-3"
         >
           <div className="flex items-start gap-3">
             <div className="h-18 w-18 shrink-0 rounded-xl border border-[#E7E0D2] skeleton-shimmer" />
@@ -37,7 +37,7 @@ export function CustomerRowSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="min-h-[68px] flex items-center gap-3 rounded-2xl border-2 border-[#E7E0D2] bg-white px-3.5 py-3"
+          className="register-card min-h-[64px] flex items-center gap-3 rounded-2xl px-3.5 py-3"
         >
           <div className="h-12 w-12 shrink-0 rounded-full border border-[#E7E0D2] skeleton-shimmer" />
           <div className="min-w-0 flex-1 space-y-2">

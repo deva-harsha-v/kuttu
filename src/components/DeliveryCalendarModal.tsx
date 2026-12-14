@@ -250,11 +250,12 @@ export function DeliveryCalendarModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F0]"
+      className="fixed inset-0 z-50 overflow-y-auto register-paper"
     >
+      <div className="tape-rule" />
       <div className="mx-auto max-w-xl px-4 pt-4 pb-28 space-y-4">
         {/* Header */}
-        <header className="flex items-start justify-between gap-2 border-b-2 border-[#E7E0D2] pb-3">
+        <header className="flex items-start justify-between gap-2 border-b border-[#E2D9C8] pb-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6B1D2F] text-[#EAB308]">
               <CalendarDays className="h-6 w-6" />
@@ -273,14 +274,14 @@ export function DeliveryCalendarModal({
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border-2 border-[#E7E0D2] bg-white text-[#1E1B4B]"
+            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
           >
             <X className="h-6 w-6" />
           </button>
         </header>
 
         {/* Month Navigation + Today Shortcut */}
-        <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-[#E7E0D2] bg-white p-2">
+        <div className="register-card flex items-center justify-between gap-2 rounded-2xl p-2">
           <button
             type="button"
             onClick={goPrevMonth}

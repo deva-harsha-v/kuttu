@@ -456,15 +456,16 @@ function NewOrderWizardContent() {
 
   return (
     <div className="min-h-dvh register-paper pb-28">
+      <div className="tape-rule" />
       <div className="mx-auto max-w-xl px-4 pt-4 space-y-4">
         {/* Top Bar */}
-        <header className="flex items-center justify-between border-b-2 border-[#E7E0D2] pb-3">
+        <header className="flex items-center justify-between border-b border-[#E2D9C8] pb-3">
           <button
             type="button"
             onClick={() =>
               step > 1 ? setStep((step - 1) as 1 | 2) : router.back()
             }
-            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl border-2 border-[#E7E0D2] bg-white text-[#1E1B4B]"
+            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
             aria-label="Back"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -477,7 +478,7 @@ function NewOrderWizardContent() {
           <button
             type="button"
             onClick={() => router.push("/today")}
-            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl border-2 border-[#E7E0D2] bg-white text-[#1E1B4B]"
+            className="min-h-[48px] min-w-[48px] flex items-center justify-center rounded-xl border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
             aria-label={t.common.close}
           >
             <X className="h-5 w-5" />
@@ -486,16 +487,16 @@ function NewOrderWizardContent() {
 
         {/* Step Headline */}
         <div>
-          <h2 className="text-2xl font-black text-[#6B1D2F]">
+          <h2 className="border-l-4 border-[#6B1D2F] pl-2.5 text-2xl font-black text-[#6B1D2F]">
             {stepMeta.title}
           </h2>
-          <p className="text-sm font-semibold text-[#1E1B4B]/65">
+          <p className="pl-3.5 text-sm font-semibold text-[#1E1B4B]/65">
             {stepMeta.sub}
           </p>
         </div>
 
         {/* Visual 3-Step Indicator */}
-        <div className="rounded-2xl border-2 border-[#E7E0D2] bg-white px-4 py-3">
+        <div className="register-card rounded-2xl px-4 py-3">
           <div className="flex items-center justify-between">
             {[
               { num: 1 as const, label: t.wizard.step1 },
@@ -583,7 +584,7 @@ function NewOrderWizardContent() {
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-3.5 space-y-2.5">
+                <div className="register-card rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
                       {t.wizard.pickCustomer}
@@ -605,7 +606,7 @@ function NewOrderWizardContent() {
                       value={customerSearch}
                       onChange={(e) => setCustomerSearch(e.target.value)}
                       placeholder={t.customers.searchPlaceholder}
-                      className="min-h-[56px] w-full rounded-xl border-2 border-[#E7E0D2] bg-[#FAF7F0] pl-11 pr-3 text-base font-bold tabular-nums text-[#1E1B4B]"
+                      className="min-h-[56px] w-full rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] pl-11 pr-3 text-base font-bold tabular-nums text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
                     />
                   </div>
                   {filteredCustomers.length > 0 && (
@@ -1062,7 +1063,7 @@ function NewOrderWizardContent() {
         {step === 3 && (
           <div className="space-y-4">
             {/* Order Timeline Card */}
-            <section className="rounded-3xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3.5">
+            <section className="register-card rounded-3xl p-4 space-y-3.5">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6B1D2F]/10 text-[#6B1D2F]">
                   <Calendar className="h-5 w-5" />
@@ -1137,7 +1138,7 @@ function NewOrderWizardContent() {
             </section>
 
             {/* Order Summary (Garment Breakdown) */}
-            <section className="rounded-3xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3.5">
+            <section className="register-card rounded-3xl p-4 space-y-3.5">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6B1D2F]/10 text-[#6B1D2F]">
                   <ListChecks className="h-5 w-5" />
@@ -1200,7 +1201,7 @@ function NewOrderWizardContent() {
             </section>
 
             {/* Payment Card */}
-            <section className="rounded-3xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3">
+            <section className="register-card rounded-3xl p-4 space-y-3">
               <div className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
                 {t.wizard.paymentHeading}
               </div>
@@ -1243,13 +1244,13 @@ function NewOrderWizardContent() {
       </div>
 
       {/* Anchored Thumb-Zone Bottom CTA Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-30 border-t-2 border-[#E7E0D2] bg-[#FAF7F0]/95 backdrop-blur-md px-4 py-3 pb-safe">
+      <div className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E2D9C8] bg-[#FAF7F0]/95 backdrop-blur-md px-4 py-3 pb-safe shadow-[0_-4px_16px_rgba(30,27,75,0.06)]">
         <div className="mx-auto max-w-xl flex gap-2.5">
           {step > 1 && (
             <button
               type="button"
               onClick={() => setStep((step - 1) as 1 | 2)}
-              className="min-h-[56px] rounded-2xl border-2 border-[#E7E0D2] bg-white px-5 font-extrabold text-[#1E1B4B]"
+              className="min-h-[56px] rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] px-5 font-extrabold text-[#1E1B4B]"
             >
               {t.wizard.back}
             </button>
@@ -1259,7 +1260,7 @@ function NewOrderWizardContent() {
             <button
               type="button"
               onClick={handleNext}
-              className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-5 text-base font-black text-[#1E1B4B] shadow-sm active:scale-95"
+              className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] border border-[#CA8A04]/70 px-5 text-base font-black text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition"
             >
               <span>{t.wizard.next}</span>
               <ArrowRight className="h-5 w-5" />
@@ -1269,7 +1270,7 @@ function NewOrderWizardContent() {
               type="button"
               disabled={saving}
               onClick={handleSaveOrder}
-              className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-5 text-base font-black text-[#1E1B4B] shadow-sm active:scale-95 disabled:opacity-60"
+              className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] border border-[#CA8A04]/70 px-5 text-base font-black text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="h-5 w-5 animate-spin" />

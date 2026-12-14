@@ -116,11 +116,11 @@ export function OrderCard({
           transform: swipeOffset ? `translateX(${swipeOffset}px)` : undefined,
           transition: swipeOffset ? "none" : "transform 180ms ease-out",
         }}
-        className="relative cursor-pointer rounded-2xl border-2 border-[#E7E0D2] bg-white p-3.5 shadow-xs active:bg-[#FAF7F0]"
+        className="register-card relative cursor-pointer rounded-2xl p-3.5 active:bg-[#FAF7F0] transition-colors"
       >
         <div className="flex items-start gap-3">
           {/* Fabric thumbnail */}
-          <div className="h-18 w-18 shrink-0 overflow-hidden rounded-xl border border-[#E7E0D2] bg-[#FAF7F0] flex items-center justify-center">
+          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] flex items-center justify-center">
             {thumbUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -129,7 +129,7 @@ export function OrderCard({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <Scissors className="h-7 w-7 text-[#6B1D2F]/50" />
+              <Scissors className="h-6 w-6 text-[#6B1D2F]/45" />
             )}
           </div>
 
@@ -138,41 +138,41 @@ export function OrderCard({
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5">
                 {order.is_pending_sync ? (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-[#FEF3C7] px-2 py-0.5 text-xs font-bold text-[#D97706]">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF3C7] px-2 py-0.5 text-xs font-bold text-[#D97706]">
                     <CloudOff className="h-3.5 w-3.5" />
                     {t.today.pendingSync}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center rounded-lg bg-[#6B1D2F] px-2.5 py-0.5 text-sm font-extrabold text-[#FAF7F0] tabular-nums">
+                  <span className="inline-flex items-center rounded-md bg-[#6B1D2F] px-2 py-0.5 text-xs font-extrabold tracking-wide text-[#FAF7F0] tabular-nums">
                     #{order.order_number}
                   </span>
                 )}
                 <span
-                  className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-[11px] font-bold ${bucketStyle}`}
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold ${bucketStyle}`}
                 >
                   {bucketLabel}
                 </span>
                 {order.order_kind === "alteration" && (
-                  <span className="inline-flex items-center rounded-lg bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-extrabold text-[#92400E]">
+                  <span className="inline-flex items-center rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-extrabold text-[#92400E]">
                     {t.orderKinds.alteration}
                   </span>
                 )}
               </div>
 
-              <span className="text-xs font-semibold text-[#1E1B4B]/65 tabular-nums flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
+              <span className="text-[11px] font-bold text-[#1E1B4B]/60 tabular-nums flex items-center gap-1">
+                <Clock className="h-3 w-3" />
                 {order.delivery_date}
               </span>
             </div>
 
-            <h3 className="mt-1.5 truncate text-lg font-extrabold text-[#1E1B4B]">
+            <h3 className="mt-1.5 truncate text-base font-extrabold text-[#1E1B4B] leading-snug">
               {order.customer_name}
             </h3>
 
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
               <span className="rounded-md bg-[#F3EDE0] px-2 py-0.5 text-[#1E1B4B]">
                 {garmentLabel} • {t.today.qty}:{" "}
-                <span className="tabular-nums">{order.quantity}</span>
+                <span className="tabular-nums font-bold">{order.quantity}</span>
               </span>
               <span className="rounded-md bg-[#6B1D2F]/10 px-2 py-0.5 text-[#6B1D2F]">
                 {t.status[order.status]}
@@ -193,14 +193,14 @@ export function OrderCard({
         {/* Bottom action row */}
         {(canAdvance || order.status === "ready") && (
           <div
-            className="mt-3 flex items-center gap-2 pt-2.5 border-t border-[#E7E0D2]"
+            className="mt-3 flex items-center gap-2 pt-2.5 register-stitch"
             onClick={(e) => e.stopPropagation()}
           >
             {canAdvance && nextStage && (
               <button
                 type="button"
                 onClick={() => onAdvanceStage?.(order, nextStage)}
-                className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#EAB308] px-3 text-sm font-extrabold text-[#1E1B4B] shadow-xs active:scale-95 transition"
+                className="min-h-[56px] flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#EAB308] border border-[#CA8A04]/70 px-3 text-sm font-extrabold text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>

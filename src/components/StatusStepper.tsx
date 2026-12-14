@@ -39,16 +39,16 @@ export function StatusStepper({
             type="button"
             disabled={disabled}
             onClick={() => onSelectStage(stage)}
-            className={`min-h-[56px] min-w-[74px] flex-1 flex flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 text-xs font-bold transition active:scale-95 ${
+            className={`min-h-[56px] min-w-[70px] flex-1 flex flex-col items-center justify-center rounded-xl px-2 py-1.5 text-xs font-bold transition active:scale-95 ${
               isCurrent
                 ? stage === "ready"
-                  ? "border-[#16A34A] bg-[#DCFCE7] text-[#15803D]"
+                  ? "border-2 border-[#16A34A] bg-[#DCFCE7] text-[#15803D]"
                   : stage === "delivered"
-                  ? "border-[#1E1B4B] bg-[#1E1B4B] text-[#FAF7F0]"
-                  : "border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
+                  ? "border-2 border-[#1E1B4B] bg-[#1E1B4B] text-[#FAF7F0]"
+                  : "border-2 border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
                 : isDone
-                ? "border-[#6B1D2F]/30 bg-[#6B1D2F]/10 text-[#6B1D2F]"
-                : "border-[#E7E0D2] bg-white text-[#1E1B4B]/65"
+                ? "border border-[#6B1D2F]/35 bg-[#6B1D2F]/10 text-[#6B1D2F]"
+                : "border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]/65"
             }`}
           >
             <span className="flex items-center gap-1">

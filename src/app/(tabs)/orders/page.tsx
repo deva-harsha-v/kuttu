@@ -180,21 +180,21 @@ function OrdersContent() {
 
   return (
     <div className="px-4 pt-4 pb-6 space-y-4">
-      <header className="border-b-2 border-[#E7E0D2] pb-3">
-        <h1 className="text-2xl font-black tracking-tight text-[#6B1D2F]">
+      <header className="border-b border-[#E2D9C8] pb-3">
+        <h1 className="border-l-4 border-[#6B1D2F] pl-2.5 text-2xl font-black tracking-tight text-[#6B1D2F]">
           {t.orders.title}
         </h1>
       </header>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#1E1B4B]/50" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#1E1B4B]/45" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t.orders.searchPlaceholder}
-          className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-white pl-11 pr-10 text-base font-bold text-[#1E1B4B] focus:border-[#6B1D2F] focus:outline-none"
+          className="min-h-[56px] w-full rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] pl-11 pr-10 text-base font-bold text-[#1E1B4B] shadow-2xs focus:border-2 focus:border-[#6B1D2F] focus:outline-none"
         />
         {search && (
           <button
@@ -207,17 +207,17 @@ function OrdersContent() {
         )}
       </div>
 
-      {/* Filter Pills */}
-      <div className="grid grid-cols-3 gap-2">
+      {/* Filter Segmented Bar */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#E2D9C8] bg-[#F3EDE0]/75 p-1">
         {(["all", "active", "delivered"] as StatusFilter[]).map((key) => (
           <button
             key={key}
             type="button"
             onClick={() => setFilter(key)}
-            className={`min-h-[56px] rounded-2xl border-2 px-3 text-sm font-extrabold transition ${
+            className={`min-h-[48px] rounded-xl px-3 text-sm font-extrabold transition ${
               filter === key
-                ? "border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
-                : "border-[#E7E0D2] bg-white text-[#1E1B4B]"
+                ? "bg-[#6B1D2F] text-[#FAF7F0] shadow-xs"
+                : "text-[#1E1B4B]/75 hover:bg-white/50"
             }`}
           >
             {t.orders[key]}
@@ -258,9 +258,9 @@ function OrdersContent() {
                 key={ord.id}
                 type="button"
                 onClick={() => setManualOrderId(ord.id)}
-                className="w-full flex items-center gap-3 rounded-2xl border-2 border-[#E7E0D2] bg-white p-3 text-left shadow-xs active:bg-[#FAF7F0]"
+                className="register-card w-full flex items-center gap-3 rounded-2xl p-3 text-left active:bg-[#FAF7F0] transition"
               >
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#E7E0D2] bg-[#FAF7F0] flex items-center justify-center">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] flex items-center justify-center">
                   {thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -323,17 +323,18 @@ function OrdersContent() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F0]"
+          className="fixed inset-0 z-50 overflow-y-auto register-paper"
         >
+          <div className="tape-rule" />
           <div className="mx-auto max-w-xl px-4 pt-4 pb-12 space-y-4">
             {/* Top Bar */}
-            <div className="flex items-start justify-between gap-2 border-b-2 border-[#E7E0D2] pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-[#E2D9C8] pb-3">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-xl bg-[#6B1D2F] px-3 py-1 text-lg font-black text-[#FAF7F0] tabular-nums">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-lg bg-[#6B1D2F] px-2.5 py-0.5 text-base font-black text-[#FAF7F0] tabular-nums">
                     #{selectedOrder.order_number}
                   </span>
-                  <span className="rounded-xl bg-[#F3EDE0] px-3 py-1 text-sm font-bold text-[#1E1B4B]">
+                  <span className="rounded-lg bg-[#F3EDE0] px-2.5 py-0.5 text-xs font-bold text-[#1E1B4B]">
                     {selectedOrder.target_group
                       ? `${t.targets[selectedOrder.target_group]} - `
                       : ""}
@@ -341,7 +342,7 @@ function OrdersContent() {
                     {selectedOrder.quantity}
                   </span>
                   {selectedOrder.order_kind === "alteration" && (
-                    <span className="rounded-xl bg-[#FEF3C7] px-2.5 py-1 text-xs font-extrabold text-[#92400E]">
+                    <span className="rounded-lg bg-[#FEF3C7] px-2 py-0.5 text-xs font-extrabold text-[#92400E]">
                       {t.orderKinds.alteration}
                     </span>
                   )}
@@ -361,7 +362,7 @@ function OrdersContent() {
               <button
                 type="button"
                 onClick={closeDetail}
-                className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border-2 border-[#E7E0D2] bg-white text-[#1E1B4B]"
+                className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
                 aria-label={t.common.close}
               >
                 <X className="h-6 w-6" />
@@ -373,7 +374,7 @@ function OrdersContent() {
               <button
                 type="button"
                 onClick={() => setShowClothTag(true)}
-                className="min-h-[56px] flex items-center justify-center gap-2 rounded-2xl border-2 border-[#1E1B4B] bg-white px-4 font-extrabold text-[#1E1B4B] active:scale-95"
+                className="min-h-[56px] flex items-center justify-center gap-2 rounded-2xl border-2 border-[#1E1B4B] bg-[#FFFDF9] px-4 font-extrabold text-[#1E1B4B] active:scale-95 transition"
               >
                 <Tag className="h-5 w-5" />
                 <span>{t.orders.clothTag}</span>
@@ -383,7 +384,7 @@ function OrdersContent() {
                 <button
                   type="button"
                   onClick={() => setShowDeliveredSheet(true)}
-                  className="min-h-[56px] flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-4 font-extrabold text-[#1E1B4B] shadow-xs active:scale-95"
+                  className="min-h-[56px] flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] border border-[#CA8A04]/70 px-4 font-extrabold text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition"
                 >
                   <CheckCircle2 className="h-5 w-5" />
                   <span>{t.orders.markDelivered}</span>
@@ -392,7 +393,7 @@ function OrdersContent() {
             </div>
 
             {/* Status Stepper */}
-            <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-3 space-y-2">
+            <section className="register-card rounded-2xl p-3 space-y-2">
               <StatusStepper
                 currentStatus={selectedOrder.status}
                 disabled={statusMutation.isPending}
@@ -502,7 +503,7 @@ function OrdersContent() {
             )}
 
             {/* Notes, Lining & Delivery */}
-            <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-2.5">
+            <section className="register-card rounded-2xl p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-bold text-[#1E1B4B]/70 tabular-nums">
                   {t.orders.deliveryDate}:{" "}
@@ -534,7 +535,7 @@ function OrdersContent() {
             </section>
 
             {/* Frozen Specs Snapshot */}
-            <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-2.5">
+            <section className="register-card rounded-2xl p-4 space-y-2.5">
               <h3 className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
                 {t.orders.specsSnapshot}
               </h3>
@@ -568,7 +569,7 @@ function OrdersContent() {
             </section>
 
             {/* Billing Summary */}
-            <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-2 text-sm font-bold">
+            <section className="register-card rounded-2xl p-4 space-y-2 text-sm font-bold">
               <div className="flex justify-between">
                 <span className="text-[#1E1B4B]/70">
                   {t.orders.totalAmount}
@@ -585,7 +586,7 @@ function OrdersContent() {
                   ₹{Number(selectedOrder.total_paid).toFixed(0)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[#E7E0D2] pt-2 text-base font-black">
+              <div className="flex justify-between register-stitch pt-2 text-base font-black">
                 <span>{t.orders.balanceDue}</span>
                 <span
                   className={`tabular-nums ${

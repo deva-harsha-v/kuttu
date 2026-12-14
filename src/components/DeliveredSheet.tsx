@@ -48,10 +48,12 @@ export function DeliveredSheet({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-t-3xl border-t-2 border-[#E7E0D2] bg-[#FAF7F0] p-5 pb-8 shadow-2xl"
+        className="w-full max-w-xl overflow-hidden rounded-t-3xl border-t border-[#E2D9C8] bg-[#FAF7F0] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-[#E7E0D2]">
+        <div className="tape-rule" />
+        <div className="p-5 pb-8">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#6B1D2F] tabular-nums">
               #{order.order_number} • {order.customer_name}
@@ -168,6 +170,7 @@ export function DeliveredSheet({
             </button>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

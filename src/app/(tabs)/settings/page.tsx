@@ -148,16 +148,16 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="px-4 pt-4 pb-8 space-y-5">
-      <header className="border-b-2 border-[#E7E0D2] pb-3">
-        <h1 className="text-2xl font-black tracking-tight text-[#6B1D2F]">
+    <div className="px-4 pt-4 pb-8 space-y-4">
+      <header className="border-b border-[#E2D9C8] pb-3">
+        <h1 className="border-l-4 border-[#6B1D2F] pl-2.5 text-2xl font-black tracking-tight text-[#6B1D2F]">
           {t.settings.title}
         </h1>
       </header>
 
       {/* Language Toggle */}
-      <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#6B1D2F]">
+      <section className="register-card rounded-2xl p-4 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
           <Languages className="h-4 w-4" />
           <span>{t.settings.language}</span>
         </div>
@@ -165,10 +165,10 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setLang("en")}
-            className={`min-h-[56px] rounded-2xl border-2 font-extrabold transition ${
+            className={`min-h-[56px] rounded-2xl font-extrabold transition ${
               lang === "en"
-                ? "border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
-                : "border-[#E7E0D2] bg-[#FAF7F0] text-[#1E1B4B]"
+                ? "border-2 border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0] shadow-xs"
+                : "border border-[#E2D9C8] bg-[#FAF7F0] text-[#1E1B4B]"
             }`}
           >
             {t.settings.english}
@@ -176,10 +176,10 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setLang("te")}
-            className={`min-h-[56px] rounded-2xl border-2 font-extrabold transition ${
+            className={`min-h-[56px] rounded-2xl font-extrabold transition ${
               lang === "te"
-                ? "border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
-                : "border-[#E7E0D2] bg-[#FAF7F0] text-[#1E1B4B]"
+                ? "border-2 border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0] shadow-xs"
+                : "border border-[#E2D9C8] bg-[#FAF7F0] text-[#1E1B4B]"
             }`}
           >
             {t.settings.telugu}
@@ -188,9 +188,9 @@ export default function SettingsPage() {
       </section>
 
       {/* Offline Sync Queue */}
-      <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3">
+      <section className="register-card rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#6B1D2F]">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
             {online ? (
               <Cloud className="h-4 w-4 text-[#16A34A]" />
             ) : (
@@ -246,7 +246,7 @@ export default function SettingsPage() {
               return (
                 <div
                   key={item.client_request_id}
-                  className="rounded-xl border border-[#E7E0D2] bg-[#FAF7F0] p-3 text-xs"
+                  className="rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] p-3 text-xs"
                 >
                   <div className="font-extrabold text-[#1E1B4B]">
                     {item.customerName} • {summaryText}
@@ -269,7 +269,7 @@ export default function SettingsPage() {
           type="button"
           disabled={!online || syncing}
           onClick={handleSyncNow}
-          className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-4 font-extrabold text-[#1E1B4B] active:scale-95 disabled:opacity-50"
+          className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#EAB308] border border-[#CA8A04]/70 px-4 font-extrabold text-[#1E1B4B] shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition disabled:opacity-50"
         >
           <RefreshCw className={`h-5 w-5 ${syncing ? "animate-spin" : ""}`} />
           <span>{syncing ? t.settings.syncing : t.settings.syncNow}</span>
@@ -281,8 +281,8 @@ export default function SettingsPage() {
       </section>
 
       {/* 4-Digit Device PIN */}
-      <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-[#6B1D2F]">
+      <section className="register-card rounded-2xl p-4 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
           <ShieldCheck className="h-4 w-4" />
           <span>{t.settings.pinSection}</span>
         </div>
@@ -300,7 +300,7 @@ export default function SettingsPage() {
               setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4))
             }
             placeholder={t.settings.pinPlaceholder}
-            className="min-h-[56px] w-full min-w-0 rounded-xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-4 text-center text-2xl font-black tracking-[0.4em] tabular-nums text-[#1E1B4B] placeholder:text-base placeholder:font-semibold placeholder:tracking-normal placeholder:text-[#1E1B4B]/45 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+            className="min-h-[56px] w-full min-w-0 rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] px-4 text-center text-2xl font-black tracking-[0.4em] tabular-nums text-[#1E1B4B] placeholder:text-base placeholder:font-semibold placeholder:tracking-normal placeholder:text-[#1E1B4B]/45 focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
           />
           <button
             type="button"
@@ -316,7 +316,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleLockNow}
-              className="min-h-[56px] min-w-0 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#1E1B4B] bg-white px-2 text-xs sm:text-sm font-extrabold text-[#1E1B4B] active:scale-95"
+              className="min-h-[56px] min-w-0 flex items-center justify-center gap-1.5 rounded-xl border border-[#1E1B4B]/30 bg-[#FAF7F0] px-2 text-xs sm:text-sm font-extrabold text-[#1E1B4B] active:scale-95"
             >
               <Lock className="h-4 w-4 shrink-0" />
               <span className="truncate">
@@ -326,7 +326,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleRemovePin}
-              className="min-h-[56px] min-w-0 rounded-xl border-2 border-[#DC2626]/30 bg-[#FEE2E2] px-2 text-xs sm:text-sm font-extrabold text-[#DC2626] active:scale-95"
+              className="min-h-[56px] min-w-0 rounded-xl border border-[#DC2626]/30 bg-[#FEE2E2] px-2 text-xs sm:text-sm font-extrabold text-[#DC2626] active:scale-95"
             >
               <span className="truncate block">{t.settings.removePin}</span>
             </button>
@@ -345,16 +345,16 @@ export default function SettingsPage() {
       </section>
 
       {/* Account */}
-      <section className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3">
-        <div className="text-sm font-black uppercase tracking-wider text-[#6B1D2F]">
+      <section className="register-card rounded-2xl p-4 space-y-3">
+        <div className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
           {t.settings.accountSection}
         </div>
         {accountInfo && (
-          <div className="text-sm space-y-1">
+          <div className="rounded-xl bg-[#FAF7F0] border border-[#E2D9C8] p-3 text-sm space-y-0.5">
             <div className="font-extrabold text-[#1E1B4B]">
               {accountInfo.shopName}
             </div>
-            <div className="text-xs font-semibold text-[#1E1B4B]/65">
+            <div className="text-xs font-semibold text-[#1E1B4B]/65 tabular-nums">
               {accountInfo.email} • Next Slip #{accountInfo.nextOrderNumber}
             </div>
           </div>
@@ -362,7 +362,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-[#DC2626]/30 bg-[#FEE2E2] font-extrabold text-[#DC2626] active:scale-95"
+          className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl border border-[#DC2626]/30 bg-[#FEE2E2] font-extrabold text-[#DC2626] active:scale-95"
         >
           <LogOut className="h-5 w-5" />
           <span>{t.auth.signOut}</span>

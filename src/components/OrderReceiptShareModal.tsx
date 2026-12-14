@@ -206,7 +206,9 @@ export function OrderReceiptShareModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
     >
-      <div className="w-full max-w-md rounded-3xl border-2 border-[#E7E0D2] bg-[#FAF7F0] p-5 shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-[#E2D9C8] bg-[#FAF7F0] shadow-2xl max-h-[92dvh] overflow-y-auto">
+        <div className="tape-rule" />
+        <div className="p-5 space-y-4">
         <div className="flex items-start gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#16A34A]">
             <CheckCircle2 className="h-7 w-7" />
@@ -229,7 +231,7 @@ export function OrderReceiptShareModal({
         </div>
 
         {/* Editable WhatsApp/SMS Message Preview Box */}
-        <div className="rounded-2xl border-2 border-[#E7E0D2] bg-white p-3 space-y-1.5">
+        <div className="register-card rounded-2xl p-3 space-y-1.5">
           <div className="flex items-center justify-between text-xs font-extrabold text-[#16A34A]">
             <span className="flex items-center gap-1.5">
               <MessageCircle className="h-4 w-4" />
@@ -243,7 +245,7 @@ export function OrderReceiptShareModal({
             rows={9}
             value={message}
             onChange={(e) => setEditedMessage(e.target.value)}
-            className="w-full rounded-xl border border-[#E7E0D2] bg-[#FAF7F0] p-3 text-sm font-medium leading-relaxed text-[#1E1B4B] focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#E2D9C8] bg-[#FAF7F0] p-3 text-sm font-medium leading-relaxed text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -278,10 +280,10 @@ export function OrderReceiptShareModal({
                   key={opt.id}
                   type="button"
                   onClick={() => setChannel(opt.id)}
-                  className={`min-h-[56px] flex items-center justify-center gap-1.5 rounded-2xl border-2 px-2 text-xs font-extrabold transition ${
+                  className={`min-h-[56px] flex items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-extrabold transition ${
                     active
-                      ? "border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
-                      : "border-[#E7E0D2] bg-white text-[#1E1B4B]"
+                      ? "border-2 border-[#6B1D2F] bg-[#6B1D2F] text-[#FAF7F0]"
+                      : "border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
                   }`}
                 >
                   {opt.icon}
@@ -293,11 +295,11 @@ export function OrderReceiptShareModal({
         </div>
 
         {/* Skip & Send */}
-        <div className="flex items-center gap-2.5 pt-1">
+        <div className="register-stitch flex items-center gap-2.5 pt-3">
           <button
             type="button"
             onClick={onSkip}
-            className="min-h-[56px] flex-1 rounded-2xl border-2 border-[#E7E0D2] bg-white font-extrabold text-[#1E1B4B] active:scale-95"
+            className="min-h-[56px] flex-1 rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] font-extrabold text-[#1E1B4B] active:scale-95"
           >
             {t.wizard.skip}
           </button>
@@ -309,6 +311,7 @@ export function OrderReceiptShareModal({
             <MessageCircle className="h-5 w-5" />
             <span>{t.wizard.send}</span>
           </button>
+        </div>
         </div>
       </div>
     </div>

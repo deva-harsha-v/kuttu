@@ -21,17 +21,20 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary Navigation"
-      className="fixed bottom-0 inset-x-0 z-40 border-t-2 border-[#E7E0D2] bg-[#FAF7F0]/95 backdrop-blur-md pb-safe shadow-[0_-4px_16px_rgba(30,27,75,0.06)]"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-[#E2D9C8] bg-[#FAF7F0]/95 backdrop-blur-md pb-safe shadow-[0_-6px_20px_rgba(30,27,75,0.06)]"
     >
-      <div className="mx-auto flex max-w-xl items-center justify-between px-1.5 py-1.5 gap-1">
+      <div className="mx-auto flex max-w-xl items-center justify-between px-2 py-1.5 gap-1">
         <Link
           href="/today"
-          className={`flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
+          className={`relative flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
             isActive("/today")
-              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-semibold"
-              : "text-[#1E1B4B]/70 hover:bg-[#E7E0D2]/40"
+              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-bold"
+              : "text-[#1E1B4B]/65 hover:bg-[#EFE8D8]/60"
           }`}
         >
+          {isActive("/today") && (
+            <span className="absolute top-1 h-1 w-5 rounded-full bg-[#6B1D2F]" />
+          )}
           <CalendarCheck className="h-5 w-5 shrink-0" />
           <span className="mt-0.5 text-[11px] leading-tight text-center truncate max-w-full">
             {t.nav.today}
@@ -40,12 +43,15 @@ export function BottomNav() {
 
         <Link
           href="/customers"
-          className={`flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
+          className={`relative flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
             isActive("/customers")
-              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-semibold"
-              : "text-[#1E1B4B]/70 hover:bg-[#E7E0D2]/40"
+              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-bold"
+              : "text-[#1E1B4B]/65 hover:bg-[#EFE8D8]/60"
           }`}
         >
+          {isActive("/customers") && (
+            <span className="absolute top-1 h-1 w-5 rounded-full bg-[#6B1D2F]" />
+          )}
           <Users className="h-5 w-5 shrink-0" />
           <span className="mt-0.5 text-[11px] leading-tight text-center truncate max-w-full">
             {t.nav.customers}
@@ -54,22 +60,25 @@ export function BottomNav() {
 
         <Link
           href="/order/new"
-          className="flex flex-[1.25] min-h-[56px] flex-col items-center justify-center rounded-2xl bg-[#EAB308] px-2 text-[#1E1B4B] font-bold shadow-sm active:scale-95 transition-transform border border-[#CA8A04]"
+          className="flex flex-[1.2] min-h-[56px] flex-col items-center justify-center rounded-2xl bg-[#EAB308] px-2 text-[#1E1B4B] font-extrabold shadow-[0_2px_0_#CA8A04] active:translate-y-0.5 active:shadow-none transition border border-[#CA8A04]/70"
         >
-          <Plus className="h-6 w-6 stroke-[2.75]" />
-          <span className="text-[11px] leading-tight text-center truncate max-w-full">
+          <Plus className="h-5 w-5 stroke-[2.75]" />
+          <span className="mt-0.5 text-[11px] leading-tight text-center truncate max-w-full">
             {t.nav.newOrder.replace(/^\+\s*/, "")}
           </span>
         </Link>
 
         <Link
           href="/orders"
-          className={`flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
+          className={`relative flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
             isActive("/orders")
-              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-semibold"
-              : "text-[#1E1B4B]/70 hover:bg-[#E7E0D2]/40"
+              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-bold"
+              : "text-[#1E1B4B]/65 hover:bg-[#EFE8D8]/60"
           }`}
         >
+          {isActive("/orders") && (
+            <span className="absolute top-1 h-1 w-5 rounded-full bg-[#6B1D2F]" />
+          )}
           <ClipboardList className="h-5 w-5 shrink-0" />
           <span className="mt-0.5 text-[11px] leading-tight text-center truncate max-w-full">
             {t.nav.orders}
@@ -78,12 +87,15 @@ export function BottomNav() {
 
         <Link
           href="/settings"
-          className={`flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
+          className={`relative flex flex-1 min-h-[56px] flex-col items-center justify-center rounded-xl px-1 transition-colors ${
             isActive("/settings")
-              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-semibold"
-              : "text-[#1E1B4B]/70 hover:bg-[#E7E0D2]/40"
+              ? "bg-[#6B1D2F]/10 text-[#6B1D2F] font-bold"
+              : "text-[#1E1B4B]/65 hover:bg-[#EFE8D8]/60"
           }`}
         >
+          {isActive("/settings") && (
+            <span className="absolute top-1 h-1 w-5 rounded-full bg-[#6B1D2F]" />
+          )}
           <Settings className="h-5 w-5 shrink-0" />
           <span className="mt-0.5 text-[11px] leading-tight text-center truncate max-w-full">
             {t.nav.settings}

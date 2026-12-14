@@ -260,19 +260,20 @@ export function CustomerFormModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF7F0]"
+      className="fixed inset-0 z-50 overflow-y-auto register-paper"
     >
-      <div className="mx-auto max-w-xl px-4 pt-4 pb-28 space-y-5">
+      <div className="tape-rule" />
+      <div className="mx-auto max-w-xl px-4 pt-4 pb-28 space-y-4">
         {/* Header */}
-        <header className="flex items-center justify-between border-b-2 border-[#E7E0D2] pb-3">
-          <h2 className="text-xl font-black text-[#6B1D2F]">
+        <header className="flex items-center justify-between border-b border-[#E2D9C8] pb-3">
+          <h2 className="border-l-4 border-[#6B1D2F] pl-2.5 text-xl font-black text-[#6B1D2F]">
             {t.customers.addTitle}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border-2 border-[#E7E0D2] bg-white text-[#1E1B4B]"
+            className="min-h-[56px] min-w-[56px] flex items-center justify-center rounded-2xl border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]"
           >
             <X className="h-6 w-6" />
           </button>
@@ -291,15 +292,15 @@ export function CustomerFormModal({
         </div>
 
         {/* Contact Details Card */}
-        <section className="rounded-3xl border-2 border-[#E7E0D2] bg-white p-4 space-y-3.5 shadow-xs">
-          <h3 className="text-sm font-black uppercase tracking-wider text-[#6B1D2F]">
+        <section className="register-card rounded-3xl p-4 space-y-3.5">
+          <h3 className="text-xs font-black uppercase tracking-wider text-[#6B1D2F]">
             {t.customers.contactDetails}
           </h3>
 
           <button
             type="button"
             onClick={handleImportContact}
-            className="min-h-[56px] inline-flex items-center gap-2.5 rounded-2xl border-2 border-[#6B1D2F]/35 bg-[#FAF7F0] px-4 text-sm font-extrabold text-[#6B1D2F] active:bg-[#EAB308]/25 transition"
+            className="min-h-[56px] inline-flex items-center gap-2.5 rounded-2xl border border-[#6B1D2F]/35 bg-[#FAF7F0] px-4 text-sm font-extrabold text-[#6B1D2F] active:bg-[#EAB308]/25 transition"
           >
             <Contact className="h-5 w-5" />
             <span>{t.customers.importContacts}</span>
@@ -320,7 +321,7 @@ export function CustomerFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Lakshmi Devi"
-              className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-4 text-base font-bold text-[#1E1B4B] focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
+              className="min-h-[56px] w-full rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] px-4 text-base font-bold text-[#1E1B4B] focus:border-2 focus:border-[#6B1D2F] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -328,7 +329,7 @@ export function CustomerFormModal({
             <label className="block text-xs font-bold uppercase text-[#1E1B4B]/70 mb-1">
               {t.customers.phone} *
             </label>
-            <div className="flex items-center rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-3.5 focus-within:border-[#6B1D2F] focus-within:bg-white">
+            <div className="flex items-center rounded-2xl border border-[#E2D9C8] bg-[#FAF7F0] px-3.5 focus-within:border-2 focus-within:border-[#6B1D2F] focus-within:bg-white">
               <span className="pr-2.5 border-r border-[#E7E0D2] text-base font-extrabold text-[#6B1D2F] tabular-nums">
                 +91
               </span>

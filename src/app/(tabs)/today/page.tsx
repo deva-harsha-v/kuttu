@@ -302,9 +302,9 @@ export default function TodayPage() {
   return (
     <div className="px-4 pt-4 pb-6 space-y-4">
       {/* Header */}
-      <header className="flex items-center justify-between gap-2 border-b-2 border-[#E7E0D2] pb-3">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-[#6B1D2F]">
+      <header className="flex items-center justify-between gap-2 border-b border-[#E2D9C8] pb-3">
+        <div className="border-l-4 border-[#6B1D2F] pl-2.5">
+          <h1 className="text-2xl font-black tracking-tight text-[#6B1D2F] leading-tight">
             {t.today.title}
           </h1>
           <p className="text-xs font-semibold text-[#1E1B4B]/65">
@@ -314,7 +314,7 @@ export default function TodayPage() {
 
         <div className="flex items-center gap-2">
           {!isOnline && (
-            <span className="inline-flex items-center gap-1 rounded-xl bg-[#FEF3C7] px-2.5 py-1.5 text-xs font-bold text-[#D97706]">
+            <span className="inline-flex items-center gap-1 rounded-xl bg-[#FEF3C7] border border-[#D97706]/30 px-2.5 py-1.5 text-xs font-bold text-[#D97706]">
               <WifiOff className="h-4 w-4" />
               {t.settings.offline}
             </span>
@@ -322,7 +322,7 @@ export default function TodayPage() {
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "te" : "en")}
-            className="min-h-[44px] rounded-xl border-2 border-[#E7E0D2] bg-white px-3 text-xs font-extrabold text-[#6B1D2F]"
+            className="min-h-[44px] rounded-xl border border-[#E2D9C8] bg-[#FFFDF9] px-3 text-xs font-extrabold text-[#6B1D2F] shadow-2xs active:bg-[#F3EDE0]"
           >
             {lang === "en" ? "తెలుగు" : "EN"}
           </button>
@@ -333,17 +333,17 @@ export default function TodayPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <Link
           href="/chethipani"
-          className="min-h-[64px] flex items-center justify-between gap-3 rounded-2xl border-2 border-[#6B1D2F]/35 bg-white px-3.5 py-2.5 shadow-xs active:bg-[#FAF7F0] transition"
+          className="register-card min-h-[60px] flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 active:bg-[#FAF7F0] transition"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#6B1D2F] text-[#EAB308]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6B1D2F] text-[#EAB308]">
               <HandCoins className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <div className="truncate text-sm font-black text-[#6B1D2F]">
                 {t.chethipani.cardTitle}
               </div>
-              <div className="truncate text-[11px] font-bold text-[#1E1B4B]/70">
+              <div className="truncate text-[11px] font-semibold text-[#1E1B4B]/65">
                 {t.chethipani.cardSubtitle}
               </div>
             </div>
@@ -366,17 +366,17 @@ export default function TodayPage() {
         <button
           type="button"
           onClick={() => setCalendarOpen(true)}
-          className="min-h-[64px] flex items-center justify-between gap-3 rounded-2xl border-2 border-[#E7E0D2] bg-white px-3.5 py-2.5 text-left shadow-xs active:bg-[#FAF7F0] transition"
+          className="register-card min-h-[60px] flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left active:bg-[#FAF7F0] transition"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAB308] text-[#1E1B4B]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAB308] text-[#1E1B4B] border border-[#CA8A04]/40">
               <CalendarDays className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <div className="truncate text-sm font-black text-[#1E1B4B]">
                 {t.calendar.quickButton}
               </div>
-              <div className="truncate text-[11px] font-bold text-[#1E1B4B]/65">
+              <div className="truncate text-[11px] font-semibold text-[#1E1B4B]/65">
                 {t.calendar.title}
               </div>
             </div>
@@ -395,10 +395,10 @@ export default function TodayPage() {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`min-h-[56px] flex items-center justify-between rounded-2xl border-2 px-3.5 py-2 font-extrabold transition active:scale-95 ${
+              className={`min-h-[56px] flex items-center justify-between rounded-2xl px-3.5 py-2 font-extrabold transition active:scale-95 ${
                 isSelected
-                  ? tab.activeClass
-                  : "border-[#E7E0D2] bg-white text-[#1E1B4B]/80"
+                  ? `border-2 ${tab.activeClass}`
+                  : "border border-[#E2D9C8] bg-[#FFFDF9] text-[#1E1B4B]/80"
               }`}
             >
               <span className="text-sm leading-tight text-left">
