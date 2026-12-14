@@ -39,7 +39,7 @@ npm run dev
 
 ## 2. Supabase Database Migration
 
-Push `supabase/migrations/0001_init.sql` and `supabase/migrations/0002_multi_garment_and_templates.sql` to your Supabase project using the Supabase CLI or SQL Editor:
+Push `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_multi_garment_and_templates.sql`, and `supabase/migrations/0003_chethipani_and_calendar.sql` to your Supabase project using the Supabase CLI or SQL Editor:
 
 ```bash
 supabase link --project-ref <your-project-ref>

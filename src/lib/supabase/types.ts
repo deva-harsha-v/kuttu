@@ -30,6 +30,10 @@ export type CategorizedPhotos = {
 
 export type MeasurementSpecs = Record<string, string | number>;
 
+export type ChethipaniEntryType = "sent" | "settled";
+
+export type ChethipaniSettleMode = "full_reset" | "by_blouses" | "by_amount";
+
 export type Shop = {
   id: string;
   name: string;
@@ -111,6 +115,44 @@ export type Payment = {
   type: PaymentType;
   note: string | null;
   paid_at: string;
+};
+
+export type ChethipaniLog = {
+  id: string;
+  shop_id: string;
+  entry_type: ChethipaniEntryType;
+  blouse_count: number;
+  rate_per_blouse: number;
+  amount: number;
+  worker_name: string | null;
+  note: string | null;
+  recorded_at: string;
+};
+
+export type ChethipaniSummary = {
+  today_sent_blouses: number;
+  today_sent_amount: number;
+  outstanding_blouses: number;
+  outstanding_amount: number;
+};
+
+export type CalendarOrderSummary = {
+  id: string;
+  order_number: number;
+  customer_name: string;
+  garment_type: string;
+  target_group?: TargetGroup;
+  order_kind?: OrderKind;
+  quantity: number;
+  status: OrderStatus;
+  is_pending_sync?: boolean;
+};
+
+export type DeliveryCalendarLoadRow = {
+  delivery_date: string;
+  order_count: number;
+  total_quantity: number;
+  orders: CalendarOrderSummary[];
 };
 
 export type DashboardOrderRow = Order & {
@@ -196,6 +238,22 @@ export type CreateMultiOrderRpcParams = {
 export type MarkDeliveredRpcParams = {
   p_order_id: string;
   p_amount_collected: number;
+};
+
+export type SendChethipaniRpcParams = {
+  p_blouse_count: number;
+  p_rate_per_blouse: number;
+  p_worker_name: string | null;
+  p_note: string | null;
+};
+
+export type SettleChethipaniRpcParams = {
+  p_mode: ChethipaniSettleMode;
+  p_blouse_count: number;
+  p_amount: number;
+  p_rate_per_blouse: number;
+  p_worker_name: string | null;
+  p_note: string | null;
 };
 
 export type Database = {
@@ -340,10 +398,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      chethipani_logs: {
+        Row: ChethipaniLog;
+        Insert: {
+          id?: string;
+          shop_id: string;
+          entry_type: ChethipaniEntryType;
+          blouse_count: number;
+          rate_per_blouse?: number;
+          amount: number;
+          worker_name?: string | null;
+          note?: string | null;
+          recorded_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       dashboard_orders: {
         Row: DashboardOrderRow;
+        Relationships: [];
+      };
+      chethipani_summary: {
+        Row: ChethipaniSummary;
+        Relationships: [];
+      };
+      delivery_calendar_load: {
+        Row: DeliveryCalendarLoadRow;
         Relationships: [];
       };
     };
@@ -359,6 +441,14 @@ export type Database = {
       mark_delivered: {
         Args: MarkDeliveredRpcParams;
         Returns: Order;
+      };
+      send_chethipani: {
+        Args: SendChethipaniRpcParams;
+        Returns: ChethipaniLog;
+      };
+      settle_chethipani: {
+        Args: SettleChethipaniRpcParams;
+        Returns: ChethipaniLog;
       };
     };
   };

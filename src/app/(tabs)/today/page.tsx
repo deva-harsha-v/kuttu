@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
+  ChevronRight,
+  HandCoins,
   PackageCheck,
   Plus,
   RotateCcw,
@@ -14,8 +18,13 @@ import {
 } from "lucide-react";
 import { OrderCardSkeleton } from "@/components/Skeletons";
 import { EmptyState } from "@/components/EmptyState";
+import { DeliveryCalendarModal } from "@/components/DeliveryCalendarModal";
 import { createClient } from "@/lib/supabase/client";
-import type { DashboardOrder, OrderStatus } from "@/lib/supabase/types";
+import type {
+  ChethipaniSummary,
+  DashboardOrder,
+  OrderStatus,
+} from "@/lib/supabase/types";
 import {
   listQueuedOrders,
   queuedOrderToDashboardOrders,
@@ -42,8 +51,28 @@ export default function TodayPage() {
   const [activeTab, setActiveTab] = useState<QueueTab>("today");
   const [offlineOrders, setOfflineOrders] = useState<DashboardOrder[]>([]);
   const isOnline = useOnlineStatus();
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [undoToast, setUndoToast] = useState<UndoToastState | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { data: chethipaniSummary } = useQuery<ChethipaniSummary>({
+    queryKey: ["chethipani_summary"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("chethipani_summary")
+        .select("*")
+        .maybeSingle();
+      if (error) throw error;
+      return (
+        data ?? {
+          today_sent_blouses: 0,
+          today_sent_amount: 0,
+          outstanding_blouses: 0,
+          outstanding_amount: 0,
+        }
+      );
+    },
+  });
 
   const loadOffline = useCallback(async () => {
     const items = await listQueuedOrders();
@@ -148,6 +177,9 @@ export default function TodayPage() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["dashboard_orders"] });
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["delivery_calendar_load"],
+      });
     },
   });
 
@@ -297,6 +329,62 @@ export default function TodayPage() {
         </div>
       </header>
 
+      {/* Quick-Access Register Strip: Chethipani & Pre-Order Delivery Calendar */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <Link
+          href="/chethipani"
+          className="min-h-[64px] flex items-center justify-between gap-3 rounded-2xl border-2 border-[#6B1D2F]/35 bg-white px-3.5 py-2.5 shadow-xs active:bg-[#FAF7F0] transition"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#6B1D2F] text-[#EAB308]">
+              <HandCoins className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-black text-[#6B1D2F]">
+                {t.chethipani.cardTitle}
+              </div>
+              <div className="truncate text-[11px] font-bold text-[#1E1B4B]/70">
+                {t.chethipani.cardSubtitle}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {chethipaniSummary &&
+              (chethipaniSummary.outstanding_blouses > 0 ||
+                chethipaniSummary.outstanding_amount > 0) && (
+                <span className="rounded-lg bg-[#FEF3C7] px-2 py-1 text-[11px] font-black text-[#B45309] tabular-nums">
+                  {chethipaniSummary.outstanding_blouses} · ₹
+                  {Number(chethipaniSummary.outstanding_amount).toLocaleString(
+                    "en-IN"
+                  )}
+                </span>
+              )}
+            <ChevronRight className="h-4 w-4 text-[#6B1D2F]/60" />
+          </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setCalendarOpen(true)}
+          className="min-h-[64px] flex items-center justify-between gap-3 rounded-2xl border-2 border-[#E7E0D2] bg-white px-3.5 py-2.5 text-left shadow-xs active:bg-[#FAF7F0] transition"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAB308] text-[#1E1B4B]">
+              <CalendarDays className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-black text-[#1E1B4B]">
+                {t.calendar.quickButton}
+              </div>
+              <div className="truncate text-[11px] font-bold text-[#1E1B4B]/65">
+                {t.calendar.title}
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#1E1B4B]/45" />
+        </button>
+      </div>
+
       {/* 4 Priority Queue Tabs */}
       <div className="grid grid-cols-2 gap-2">
         {tabConfigs.map((tab) => {
@@ -373,6 +461,11 @@ export default function TodayPage() {
           </div>
         </div>
       )}
+
+      <DeliveryCalendarModal
+        open={calendarOpen}
+        onClose={() => setCalendarOpen(false)}
+      />
     </div>
   );
 }

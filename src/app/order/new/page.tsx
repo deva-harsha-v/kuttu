@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronUp,
@@ -61,6 +62,7 @@ import {
 import { VoiceNoteButton } from "@/components/VoiceNoteButton";
 import { GarmentIcon, TargetGroupIcon } from "@/components/GarmentIcon";
 import { CustomerFormModal } from "@/components/CustomerFormModal";
+import { DeliveryCalendarModal } from "@/components/DeliveryCalendarModal";
 import {
   OrderReceiptShareModal,
   type ReceiptLineItem,
@@ -160,6 +162,7 @@ function NewOrderWizardContent() {
     getIstDatePlusDays(7)
   );
   const [advanceText, setAdvanceText] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -403,6 +406,9 @@ function NewOrderWizardContent() {
           });
           await queryClient.invalidateQueries({ queryKey: ["orders"] });
           await queryClient.invalidateQueries({ queryKey: ["customers"] });
+          await queryClient.invalidateQueries({
+            queryKey: ["delivery_calendar_load"],
+          });
         } else {
           isOffline = true;
         }
@@ -1119,6 +1125,14 @@ function NewOrderWizardContent() {
                   onChange={(e) => setDeliveryDate(e.target.value)}
                   className="min-h-[56px] w-full rounded-2xl border-2 border-[#E7E0D2] bg-[#FAF7F0] px-4 text-lg font-extrabold tabular-nums text-[#1E1B4B]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setCalendarOpen(true)}
+                  className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-[#6B1D2F]/35 bg-[#FAF7F0] px-4 text-sm font-extrabold text-[#6B1D2F] active:bg-[#EAB308]/25 transition"
+                >
+                  <CalendarDays className="h-5 w-5 shrink-0" />
+                  <span>{t.calendar.checkAvailability}</span>
+                </button>
               </div>
             </section>
 
@@ -1267,6 +1281,17 @@ function NewOrderWizardContent() {
           )}
         </div>
       </div>
+
+      {/* Pre-Order Delivery Calendar Checker */}
+      <DeliveryCalendarModal
+        open={calendarOpen}
+        onClose={() => setCalendarOpen(false)}
+        selectedDate={deliveryDate}
+        onSelectDate={(pickedDate) => {
+          setDeliveryDate(pickedDate);
+          setCalendarOpen(false);
+        }}
+      />
 
       {/* Optional Full Add Customer Modal inside Step 1 */}
       {showFullCustomerModal && (

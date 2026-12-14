@@ -24,6 +24,9 @@ function OfflineQueueAutoSync() {
         await queryClient.invalidateQueries({ queryKey: ["dashboard_orders"] });
         await queryClient.invalidateQueries({ queryKey: ["orders"] });
         await queryClient.invalidateQueries({ queryKey: ["customers"] });
+        await queryClient.invalidateQueries({
+          queryKey: ["delivery_calendar_load"],
+        });
       }
       window.dispatchEvent(new CustomEvent("kuttu:queue-updated"));
     };
