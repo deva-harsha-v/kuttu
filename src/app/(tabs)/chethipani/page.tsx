@@ -9,6 +9,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowLeft,
   ArrowUpRight,
@@ -18,8 +19,10 @@ import {
   Loader2,
   Minus,
   Plus,
+  RefreshCw,
   Send,
 } from "lucide-react";
+import type { InfiniteData } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import type {
   ChethipaniLog,
@@ -139,30 +142,38 @@ export default function ChethipaniPage() {
   };
 
   // Summary Query
-  const { data: summary, isLoading: summaryLoading } =
-    useQuery<ChethipaniSummary>({
-      queryKey: ["chethipani_summary"],
-      queryFn: async () => {
-        const { data, error } = await supabase
-          .from("chethipani_summary")
-          .select("*")
-          .maybeSingle();
-        if (error) throw error;
-        return (
-          data ?? {
-            today_sent_blouses: 0,
-            today_sent_amount: 0,
-            outstanding_blouses: 0,
-            outstanding_amount: 0,
-          }
-        );
-      },
-    });
+  const {
+    data: summary,
+    isLoading: summaryLoading,
+    isError: summaryIsError,
+    error: summaryError,
+    refetch: refetchSummary,
+  } = useQuery<ChethipaniSummary>({
+    queryKey: ["chethipani_summary"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("chethipani_summary")
+        .select("*")
+        .maybeSingle();
+      if (error) throw error;
+      return (
+        data ?? {
+          today_sent_blouses: 0,
+          today_sent_amount: 0,
+          outstanding_blouses: 0,
+          outstanding_amount: 0,
+        }
+      );
+    },
+  });
 
   // Paginated History Query
   const {
     data: historyPages,
     isLoading: historyLoading,
+    isError: historyIsError,
+    error: historyError,
+    refetch: refetchHistory,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -255,7 +266,7 @@ export default function ChethipaniPage() {
         text: err instanceof Error ? err.message : t.common.error,
       });
     },
-    onSuccess: async () => {
+    onSuccess: async (insertedRow) => {
       setCountText("1");
       setWorkerName("");
       setNote("");
@@ -263,6 +274,50 @@ export default function ChethipaniPage() {
         type: "success",
         text: t.chethipani.sentSuccess,
       });
+
+      if (insertedRow) {
+        queryClient.setQueryData<InfiniteData<ChethipaniLog[]>>(
+          ["chethipani_logs"],
+          (curr) => {
+            if (!curr) {
+              return { pages: [[insertedRow]], pageParams: [0] };
+            }
+            const already = curr.pages.some((p) =>
+              p.some((r) => r.id === insertedRow.id)
+            );
+            if (already) return curr;
+            const firstPage = [insertedRow, ...(curr.pages[0] || [])];
+            return {
+              ...curr,
+              pages: [firstPage, ...curr.pages.slice(1)],
+            };
+          }
+        );
+
+        queryClient.setQueryData<ChethipaniSummary>(
+          ["chethipani_summary"],
+          (curr) => {
+            const base = curr ?? {
+              today_sent_blouses: 0,
+              today_sent_amount: 0,
+              outstanding_blouses: 0,
+              outstanding_amount: 0,
+            };
+            if (curr) return curr; // already updated optimistically in onMutate
+            return {
+              today_sent_blouses:
+                Number(base.today_sent_blouses) + insertedRow.blouse_count,
+              today_sent_amount:
+                Number(base.today_sent_amount) + Number(insertedRow.amount),
+              outstanding_blouses:
+                Number(base.outstanding_blouses) + insertedRow.blouse_count,
+              outstanding_amount:
+                Number(base.outstanding_amount) + Number(insertedRow.amount),
+            };
+          }
+        );
+      }
+
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["chethipani_summary"] }),
         queryClient.invalidateQueries({ queryKey: ["chethipani_logs"] }),
@@ -312,6 +367,38 @@ export default function ChethipaniPage() {
           {lang === "en" ? "తెలుగు" : "EN"}
         </button>
       </header>
+
+      {/* Query Error Banner */}
+      {(summaryIsError || historyIsError) && (
+        <div className="rounded-2xl border-2 border-[#DC2626]/40 bg-[#FEE2E2] p-3.5 text-xs font-bold text-[#B91C1C] space-y-2">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div>
+              <div>
+                {(summaryError instanceof Error && summaryError.message) ||
+                  (historyError instanceof Error && historyError.message) ||
+                  t.common.error}
+              </div>
+              <div className="mt-0.5 font-semibold opacity-85">
+                Ensure 0003_chethipani_and_calendar.sql &amp;
+                0004_chethipani_permissions_fix.sql are applied in Supabase SQL
+                Editor.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              void refetchSummary();
+              void refetchHistory();
+            }}
+            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#6B1D2F] px-3 text-xs font-extrabold text-[#FAF7F0]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{t.calendar.retry}</span>
+          </button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

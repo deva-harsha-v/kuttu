@@ -28,11 +28,15 @@ alter table chethipani_logs enable row level security;
 -- Append-only RLS: allow SELECT and INSERT scoped to shop_id; disallow UPDATE/DELETE
 drop policy if exists tenant_select on chethipani_logs;
 create policy tenant_select on chethipani_logs
-  for select using (shop_id = current_shop_id());
+  for select to authenticated
+  using (shop_id = current_shop_id());
 
 drop policy if exists tenant_insert on chethipani_logs;
 create policy tenant_insert on chethipani_logs
-  for insert with check (shop_id = current_shop_id());
+  for insert to authenticated
+  with check (shop_id = current_shop_id());
+
+grant select, insert on table chethipani_logs to authenticated;
 
 -- 2. Chethipani Summary View (IST / Asia/Kolkata)
 drop view if exists chethipani_summary;
@@ -229,3 +233,6 @@ join customers c on c.id = o.customer_id
 where o.status <> 'delivered'
   and not o.archived
 group by o.delivery_date;
+
+grant select on chethipani_summary, delivery_calendar_load to authenticated;
+notify pgrst, 'reload schema';

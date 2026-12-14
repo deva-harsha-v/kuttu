@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import {
   CheckCircle2,
   IndianRupee,
@@ -95,7 +95,45 @@ export function ChethipaniSettleModal({
       }
       return data as ChethipaniLog;
     },
-    onSuccess: async () => {
+    onSuccess: async (settledRow) => {
+      if (settledRow) {
+        queryClient.setQueryData<InfiniteData<ChethipaniLog[]>>(
+          ["chethipani_logs"],
+          (curr) => {
+            if (!curr) {
+              return { pages: [[settledRow]], pageParams: [0] };
+            }
+            const already = curr.pages.some((p) =>
+              p.some((r) => r.id === settledRow.id)
+            );
+            if (already) return curr;
+            const firstPage = [settledRow, ...(curr.pages[0] || [])];
+            return {
+              ...curr,
+              pages: [firstPage, ...curr.pages.slice(1)],
+            };
+          }
+        );
+
+        queryClient.setQueryData<ChethipaniSummary>(
+          ["chethipani_summary"],
+          (curr) => {
+            if (!curr) return curr;
+            return {
+              ...curr,
+              outstanding_blouses: Math.max(
+                0,
+                Number(curr.outstanding_blouses) + settledRow.blouse_count
+              ),
+              outstanding_amount: Math.max(
+                0,
+                Number(curr.outstanding_amount) + Number(settledRow.amount)
+              ),
+            };
+          }
+        );
+      }
+
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["chethipani_summary"] }),
         queryClient.invalidateQueries({ queryKey: ["chethipani_logs"] }),
