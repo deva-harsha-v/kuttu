@@ -10,7 +10,7 @@ import {
   Scissors,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import type {
   ChethipaniLog,
   ChethipaniSettleMode,
@@ -146,7 +146,7 @@ export function ChethipaniSettleModal({
       onClose();
     },
     onError: (err) => {
-      setErrorMsg(err instanceof Error ? err.message : t.common.error);
+      setErrorMsg(formatSupabaseError(err, t.common.error));
     },
   });
 

@@ -23,7 +23,7 @@ import {
   Send,
 } from "lucide-react";
 import type { InfiniteData } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import type {
   ChethipaniLog,
   ChethipaniSummary,
@@ -263,7 +263,7 @@ export default function ChethipaniPage() {
       }
       setFeedback({
         type: "error",
-        text: err instanceof Error ? err.message : t.common.error,
+        text: formatSupabaseError(err, t.common.error),
       });
     },
     onSuccess: async (insertedRow) => {

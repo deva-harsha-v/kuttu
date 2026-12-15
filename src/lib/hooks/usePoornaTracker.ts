@@ -8,7 +8,7 @@ import {
   useQueryClient,
   type InfiniteData,
 } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import type {
   PoornaRpcResponse,
   PoornaStitchingLog,
@@ -140,9 +140,12 @@ export function useGivePoornaMutation() {
       }
       return { prevSummary };
     },
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.prevSummary) {
         queryClient.setQueryData(POORNA_SUMMARY_KEY, context.prevSummary);
+      }
+      if (err instanceof Error) {
+        err.message = formatSupabaseError(err, err.message);
       }
     },
     onSuccess: async (res) => {
