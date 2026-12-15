@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  AlertTriangle,
   CalendarClock,
   CalendarDays,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   HandCoins,
   PackageCheck,
   Plus,
+  RefreshCw,
   RotateCcw,
   Scissors,
   WifiOff,
@@ -21,7 +23,7 @@ import { OrderCardSkeleton } from "@/components/Skeletons";
 import { EmptyState } from "@/components/EmptyState";
 import { DeliveryCalendarModal } from "@/components/DeliveryCalendarModal";
 import { usePoornaSummary } from "@/lib/hooks/usePoornaTracker";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import type {
   ChethipaniSummary,
   DashboardOrder,
@@ -55,6 +57,7 @@ export default function TodayPage() {
   const isOnline = useOnlineStatus();
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [undoToast, setUndoToast] = useState<UndoToastState | null>(null);
+  const [stageError, setStageError] = useState<string | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { data: poornaSummary } = usePoornaSummary();
@@ -101,7 +104,13 @@ export default function TodayPage() {
     };
   }, [loadOffline]);
 
-  const { data: cloudOrders = [], isLoading } = useQuery<DashboardOrder[]>({
+  const {
+    data: cloudOrders = [],
+    isLoading,
+    isError: ordersIsError,
+    error: ordersError,
+    refetch: refetchOrders,
+  } = useQuery<DashboardOrder[]>({
     queryKey: ["dashboard_orders"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -173,10 +182,11 @@ export default function TodayPage() {
 
       return { previous };
     },
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(["dashboard_orders"], context.previous);
       }
+      setStageError(formatSupabaseError(err, t.common.error));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["dashboard_orders"] });
@@ -191,6 +201,7 @@ export default function TodayPage() {
     order: DashboardOrder,
     nextStatus: OrderStatus
   ) => {
+    setStageError(null);
     const prevStatus = order.status;
     stageMutation.mutate({ orderId: order.id, nextStatus });
 
@@ -449,9 +460,32 @@ export default function TodayPage() {
         })}
       </div>
 
+      {/* Stage mutation / query error */}
+      {stageError && (
+        <div className="flex items-start gap-2 rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2] p-3 text-xs font-bold text-[#B91C1C]">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>{stageError}</span>
+        </div>
+      )}
+
       {/* Queue List */}
       {isLoading ? (
         <OrderCardSkeleton count={3} />
+      ) : ordersIsError && allOrders.length === 0 ? (
+        <div className="rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2] p-4 space-y-2.5 text-xs font-bold text-[#B91C1C]">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{formatSupabaseError(ordersError, t.common.error)}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetchOrders()}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#6B1D2F] px-3.5 text-xs font-extrabold text-[#FAF7F0]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{t.calendar.retry}</span>
+          </button>
+        </div>
       ) : activeList.length === 0 ? (
         renderEmptyState()
       ) : (

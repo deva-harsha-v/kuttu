@@ -40,9 +40,14 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user: { id: string } | null = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    // Allow public/existing navigation safely if Supabase auth check transiently fails
+    return response;
+  }
 
   const isPublic =
     PUBLIC_PATHS.some((p) => pathname.startsWith(p)) ||

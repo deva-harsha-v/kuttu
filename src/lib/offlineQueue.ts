@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { uploadCompressedBlobToCloudinary } from "./cloudinary";
+import { formatSupabaseError } from "./supabase/client";
 import type {
   CategorizedPhotos,
   CreateMultiOrderRpcParams,
@@ -107,8 +108,12 @@ export async function enqueueMultiOrder(
 
 export async function listQueuedOrders(): Promise<QueuedOrderRecord[]> {
   if (typeof window === "undefined") return [];
-  const db = await getDb();
-  return db.getAllFromIndex(STORE_NAME, "by-created");
+  try {
+    const db = await getDb();
+    return await db.getAllFromIndex(STORE_NAME, "by-created");
+  } catch {
+    return [];
+  }
 }
 
 export async function updateQueuedOrder(
@@ -311,7 +316,7 @@ async function runSync(
       await removeQueuedOrder(record.client_request_id);
     } catch (err) {
       failedCount += 1;
-      lastError = err instanceof Error ? err.message : "Sync failed";
+      lastError = formatSupabaseError(err, "Sync failed");
       await updateQueuedOrder(record.client_request_id, (curr) => ({
         ...curr,
         lastError,

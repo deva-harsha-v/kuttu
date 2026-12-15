@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2, Mail, Scissors, Sparkles } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 function LoginContent() {
@@ -43,8 +43,8 @@ function LoginContent() {
         );
         setLoading(false);
       }
-    } catch {
-      setErrorMsg(t.common.error);
+    } catch (err) {
+      setErrorMsg(formatSupabaseError(err, t.common.error));
       setLoading(false);
     }
   };
@@ -71,8 +71,8 @@ function LoginContent() {
       } else {
         setSent(true);
       }
-    } catch {
-      setErrorMsg(t.common.error);
+    } catch (err) {
+      setErrorMsg(formatSupabaseError(err, t.common.error));
     } finally {
       setLoading(false);
     }

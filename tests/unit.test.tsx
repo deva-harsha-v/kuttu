@@ -73,6 +73,9 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { GET as authCallbackGET } from "@/app/auth/callback/route";
+import { POST as supabaseProxyPOST } from "@/app/api/supabase/[...path]/route";
+import { formatSupabaseError } from "@/lib/supabase/client";
+import { NextRequest } from "next/server";
 import { POST as signUploadPOST } from "@/app/api/sign-upload/route";
 
 describe("1. Indian Phone Normalization & WhatsApp Links", () => {
@@ -646,5 +649,41 @@ describe("7. Biometric Lock Helper & PinLockGate Fallback", () => {
     expect(await screen.findByText("Unlocked Register")).toBeInTheDocument();
     expect(window.sessionStorage.getItem(PIN_UNLOCKED_SESSION_KEY)).toBe("1");
     restoreWebAuthn();
+  });
+});
+
+describe("8. Network Resilience, Proxy Security & Error Formatting", () => {
+  it("formats raw network errors cleanly while preserving real database errors", () => {
+    expect(
+      formatSupabaseError(
+        new TypeError("Failed to fetch (jhwqyhmuombbvjyckymd.supabase.co)"),
+        "Fallback"
+      )
+    ).toBe("Cannot reach server right now. Check your internet connection and try again.");
+
+    expect(
+      formatSupabaseError(
+        new Error("Settlement exceeds outstanding blouse count"),
+        "Fallback"
+      )
+    ).toBe("Settlement exceeds outstanding blouse count");
+  });
+
+  it("blocks disallowed paths on /api/supabase/[...path] with 403", async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    try {
+      const req = new NextRequest(
+        "http://localhost:3000/api/supabase/admin/v1/users",
+        { method: "POST" }
+      );
+      const res = await supabaseProxyPOST(req, {
+        params: Promise.resolve({ path: ["admin", "v1", "users"] }),
+      });
+      expect(res.status).toBe(403);
+    } finally {
+      if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    }
   });
 });

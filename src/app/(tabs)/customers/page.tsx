@@ -4,12 +4,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   ChevronRight,
   History,
   Keyboard,
   Loader2,
   Phone,
   Plus,
+  RefreshCw,
   Search,
   User,
   UserPlus,
@@ -18,7 +20,7 @@ import {
 } from "lucide-react";
 import { CustomerRowSkeleton } from "@/components/Skeletons";
 import { EmptyState } from "@/components/EmptyState";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import type {
   Customer,
   Measurement,
@@ -57,12 +59,19 @@ export default function CustomersPage() {
   const [editedSpecs, setEditedSpecs] = useState<MeasurementSpecs | null>(null);
   const [editedFitNotes, setEditedFitNotes] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     searchRef.current?.focus();
   }, []);
 
-  const { data: customers = [], isLoading } = useQuery<Customer[]>({
+  const {
+    data: customers = [],
+    isLoading,
+    isError: customersIsError,
+    error: customersError,
+    refetch: refetchCustomers,
+  } = useQuery<Customer[]>({
     queryKey: ["customers"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -160,6 +169,9 @@ export default function CustomersPage() {
       );
       if (error) throw error;
     },
+    onMutate: () => {
+      setSaveError(null);
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: ["customer_measurements", selectedCustomer?.id],
@@ -171,6 +183,9 @@ export default function CustomersPage() {
       setEditedFitNotes(null);
       setSaveNotice(t.customers.savedSuccess);
       setTimeout(() => setSaveNotice(null), 2500);
+    },
+    onError: (err) => {
+      setSaveError(formatSupabaseError(err, t.common.error));
     },
   });
 
@@ -241,6 +256,21 @@ export default function CustomersPage() {
       {/* Customer List */}
       {isLoading ? (
         <CustomerRowSkeleton count={4} />
+      ) : customersIsError ? (
+        <div className="rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2] p-4 space-y-2.5 text-xs font-bold text-[#B91C1C]">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{formatSupabaseError(customersError, t.common.error)}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetchCustomers()}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#6B1D2F] px-3.5 text-xs font-extrabold text-[#FAF7F0]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{t.calendar.retry}</span>
+          </button>
+        </div>
       ) : filteredCustomers.length === 0 ? (
         <EmptyState
           lang={lang}
@@ -478,6 +508,11 @@ export default function CustomersPage() {
               {saveNotice && (
                 <p className="rounded-xl bg-[#DCFCE7] p-3 text-center text-sm font-bold text-[#15803D]">
                   {saveNotice}
+                </p>
+              )}
+              {saveError && (
+                <p className="rounded-xl bg-[#FEE2E2] p-3 text-center text-sm font-bold text-[#DC2626]">
+                  {saveError}
                 </p>
               )}
             </section>

@@ -46,56 +46,54 @@ type PhotoCaptureProps =
   | CategorizedPhotoCaptureProps;
 
 export async function compressImageFile(file: File): Promise<Blob> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("Failed to read image"));
-    reader.readAsDataURL(file);
-  });
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Failed to decode image"));
+      image.src = objectUrl;
+    });
 
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("Failed to decode image"));
-    image.src = dataUrl;
-  });
-
-  const maxDim = 1024;
-  let { width, height } = img;
-  if (width > maxDim || height > maxDim) {
-    if (width >= height) {
-      height = Math.round((height * maxDim) / width);
-      width = maxDim;
-    } else {
-      width = Math.round((width * maxDim) / height);
-      height = maxDim;
+    const maxDim = 1024;
+    let { width, height } = img;
+    if (width > maxDim || height > maxDim) {
+      if (width >= height) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
     }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((b) => resolve(b), "image/webp", 0.75);
+    });
+
+    if (blob && blob.type === "image/webp") {
+      return blob;
+    }
+
+    const jpegBlob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.75);
+    });
+
+    if (!jpegBlob) {
+      throw new Error("Compression failed");
+    }
+    return jpegBlob;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
   }
-
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas unavailable");
-
-  ctx.drawImage(img, 0, 0, width, height);
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob((b) => resolve(b), "image/webp", 0.75);
-  });
-
-  if (blob && blob.type === "image/webp") {
-    return blob;
-  }
-
-  const jpegBlob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob((b) => resolve(b), "image/jpeg", 0.75);
-  });
-
-  if (!jpegBlob) {
-    throw new Error("Compression failed");
-  }
-  return jpegBlob;
 }
 
 function BlobThumbnail({
@@ -197,6 +195,7 @@ export function PhotoCapture(props: PhotoCaptureProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const [compressing, setCompressing] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<PhotoCategory | null>(
     null
   );
@@ -218,6 +217,7 @@ export function PhotoCapture(props: PhotoCaptureProps) {
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setCompressing(true);
+    setPhotoError(null);
     try {
       const nextBlobs: Blob[] = [];
       for (const file of Array.from(fileList)) {
@@ -237,6 +237,10 @@ export function PhotoCapture(props: PhotoCaptureProps) {
       } else {
         props.onChangeBlobs([...props.blobs, ...nextBlobs]);
       }
+    } catch (err) {
+      setPhotoError(
+        err instanceof Error ? err.message : "Could not process selected photo."
+      );
     } finally {
       setCompressing(false);
       setActiveCategory(null);
@@ -314,6 +318,11 @@ export function PhotoCapture(props: PhotoCaptureProps) {
             galleryInputRef.current?.click();
           }}
         />
+        {photoError && (
+          <p className="mt-2 text-center text-xs font-bold text-[#DC2626]">
+            {photoError}
+          </p>
+        )}
       </div>
     );
   }
@@ -463,6 +472,9 @@ export function PhotoCapture(props: PhotoCaptureProps) {
             galleryInputRef.current?.click();
           }}
         />
+        {photoError && (
+          <p className="text-xs font-bold text-[#DC2626]">{photoError}</p>
+        )}
       </div>
     );
   }
@@ -531,6 +543,9 @@ export function PhotoCapture(props: PhotoCaptureProps) {
             />
           ))}
         </div>
+      )}
+      {photoError && (
+        <p className="text-xs font-bold text-[#DC2626]">{photoError}</p>
       )}
     </div>
   );

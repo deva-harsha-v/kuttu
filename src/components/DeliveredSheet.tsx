@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CheckCircle2, IndianRupee, Loader2, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { formatSupabaseError } from "@/lib/supabase/client";
 import {
   pickValidationMessage,
   validateDeliveredCollection,
@@ -27,6 +28,15 @@ export function DeliveredSheet({
   const [partialText, setPartialText] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const executeConfirm = async (amount: number) => {
+    setErrorMsg(null);
+    try {
+      await onConfirm(amount);
+    } catch (err) {
+      setErrorMsg(formatSupabaseError(err, t.common.error));
+    }
+  };
+
   const handlePartialSubmit = async () => {
     const { value, error } = validateDeliveredCollection(
       partialText,
@@ -36,8 +46,7 @@ export function DeliveredSheet({
       setErrorMsg(error ? pickValidationMessage(error, lang) : t.common.error);
       return;
     }
-    setErrorMsg(null);
-    await onConfirm(value);
+    await executeConfirm(value);
   };
 
   return (
@@ -89,7 +98,7 @@ export function DeliveredSheet({
             <button
               type="button"
               disabled={isSubmitting}
-              onClick={() => onConfirm(balanceDue)}
+              onClick={() => void executeConfirm(balanceDue)}
               className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#16A34A] px-4 text-base font-extrabold text-white shadow-sm active:scale-95 disabled:opacity-60"
             >
               {isSubmitting ? (
@@ -143,7 +152,7 @@ export function DeliveredSheet({
             <button
               type="button"
               disabled={isSubmitting}
-              onClick={() => onConfirm(0)}
+              onClick={() => void executeConfirm(0)}
               className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-[#E7E0D2] bg-white px-4 text-base font-bold text-[#1E1B4B] active:scale-95 disabled:opacity-60"
             >
               {isSubmitting && <Loader2 className="h-5 w-5 animate-spin" />}
@@ -155,10 +164,15 @@ export function DeliveredSheet({
             <div className="rounded-2xl bg-[#DCFCE7] p-4 text-center font-bold text-[#15803D]">
               {t.today.paidFull} ✓
             </div>
+            {errorMsg && (
+              <p className="rounded-xl bg-[#FEE2E2] p-3 text-xs font-bold text-[#DC2626]">
+                {errorMsg}
+              </p>
+            )}
             <button
               type="button"
               disabled={isSubmitting}
-              onClick={() => onConfirm(0)}
+              onClick={() => void executeConfirm(0)}
               className="min-h-[56px] w-full flex items-center justify-center gap-2 rounded-2xl bg-[#1E1B4B] px-4 text-base font-extrabold text-[#FAF7F0] active:scale-95 disabled:opacity-60"
             >
               {isSubmitting ? (

@@ -4,10 +4,12 @@ import React, { Suspense, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   CheckCircle2,
   ClipboardList,
   Phone,
   Plus,
+  RefreshCw,
   Scissors,
   Search,
   Tag,
@@ -15,7 +17,7 @@ import {
 } from "lucide-react";
 import { OrderCardSkeleton } from "@/components/Skeletons";
 import { EmptyState } from "@/components/EmptyState";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import type {
   CustomerLanguage,
   Order,
@@ -64,13 +66,20 @@ function OrdersContent() {
   const [dismissedParamId, setDismissedParamId] = useState<string | null>(null);
   const [showClothTag, setShowClothTag] = useState(false);
   const [showDeliveredSheet, setShowDeliveredSheet] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
   const paramOrderId = searchParams.get("id");
   const selectedOrderId =
     manualOrderId ??
     (paramOrderId && paramOrderId !== dismissedParamId ? paramOrderId : null);
 
-  const { data: orders = [], isLoading } = useQuery<OrderWithDetails[]>({
+  const {
+    data: orders = [],
+    isLoading,
+    isError: ordersIsError,
+    error: ordersError,
+    refetch: refetchOrders,
+  } = useQuery<OrderWithDetails[]>({
     queryKey: ["orders"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -137,9 +146,15 @@ function OrdersContent() {
         .eq("id", orderId);
       if (error) throw error;
     },
+    onMutate: () => {
+      setDetailError(null);
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["orders"] });
       void queryClient.invalidateQueries({ queryKey: ["dashboard_orders"] });
+    },
+    onError: (err) => {
+      setDetailError(formatSupabaseError(err, t.common.error));
     },
   });
 
@@ -228,6 +243,21 @@ function OrdersContent() {
       {/* Orders List */}
       {isLoading ? (
         <OrderCardSkeleton count={4} />
+      ) : ordersIsError ? (
+        <div className="rounded-2xl border border-[#DC2626]/40 bg-[#FEE2E2] p-4 space-y-2.5 text-xs font-bold text-[#B91C1C]">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{formatSupabaseError(ordersError, t.common.error)}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetchOrders()}
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[#6B1D2F] px-3.5 text-xs font-extrabold text-[#FAF7F0]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{t.calendar.retry}</span>
+          </button>
+        </div>
       ) : filteredOrders.length === 0 ? (
         <EmptyState
           lang={lang}
@@ -408,6 +438,11 @@ function OrdersContent() {
                   }
                 }}
               />
+              {detailError && (
+                <p className="rounded-xl bg-[#FEE2E2] p-2.5 text-xs font-bold text-[#DC2626]">
+                  {detailError}
+                </p>
+              )}
             </section>
 
             {/* WhatsApp Actions */}

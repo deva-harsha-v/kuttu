@@ -14,6 +14,12 @@ function OfflineQueueAutoSync() {
 
     const triggerSync = async () => {
       try {
+        if (
+          typeof window !== "undefined" &&
+          window.location.pathname.startsWith("/login")
+        ) {
+          return;
+        }
         if (!navigator.onLine) return;
         const {
           data: { session },

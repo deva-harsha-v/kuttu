@@ -18,7 +18,7 @@ import {
   Scissors,
   ShieldCheck,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, formatSupabaseError } from "@/lib/supabase/client";
 import {
   listQueuedOrders,
   processOfflineQueue,
@@ -199,10 +199,17 @@ export default function SettingsPage() {
         await queryClient.invalidateQueries({ queryKey: ["customers"] });
       }
       if (res.failedCount > 0) {
-        setSyncMessage(res.lastError || "Some items could not sync yet.");
+        setSyncMessage(
+          formatSupabaseError(
+            res.lastError,
+            "Some items could not sync yet."
+          )
+        );
       } else {
         setSyncMessage(t.settings.noPending);
       }
+    } catch (err) {
+      setSyncMessage(formatSupabaseError(err, t.common.error));
     } finally {
       setSyncing(false);
     }
@@ -211,8 +218,13 @@ export default function SettingsPage() {
   const handleSignOut = async () => {
     window.sessionStorage.removeItem(PIN_UNLOCKED_SESSION_KEY);
     disableBiometricUnlock();
-    await supabase.auth.signOut();
-    router.replace("/login");
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Proceed to login even if offline when signing out
+    } finally {
+      router.replace("/login");
+    }
   };
 
   return (
